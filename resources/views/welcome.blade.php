@@ -308,6 +308,103 @@
             }
 
         }
+
+        .map-guide {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+
+            width: min(430px, 82vw);
+
+            padding: 14px 42px 14px 16px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            background: rgba(246, 226, 181, .88);
+            border: 1px solid rgba(92, 55, 20, .28);
+            border-radius: 12px;
+
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, .18),
+                inset 0 0 0 1px rgba(255, 245, 220, .35);
+
+            backdrop-filter: blur(4px);
+
+            color: #4a2c12;
+            font-family: 'Cinzel', serif;
+
+            animation: guideAppear .7s ease-out;
+        }
+
+        .map-guide-icon {
+            font-size: 1.7rem;
+            flex-shrink: 0;
+        }
+
+        .map-guide-content strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: .95rem;
+        }
+
+        .map-guide-content p {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-size: .82rem;
+            line-height: 1.35;
+        }
+
+        .map-guide-content span {
+            font-weight: 700;
+        }
+
+        .map-guide-close {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+
+            border: 0;
+            background: transparent;
+
+            color: #6b3d1c;
+            font-size: 1.2rem;
+
+            cursor: pointer;
+            opacity: .65;
+        }
+
+        .map-guide-close:hover {
+            opacity: 1;
+        }
+
+        @keyframes guideAppear {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .map-guide {
+                top: 18%;
+                width: 82vw;
+                padding: 12px 38px 12px 13px;
+            }
+
+            .map-guide-content p {
+                font-size: .78rem;
+            }
+        }
     </style>
 </head>
 
@@ -320,6 +417,21 @@
             ⚓ {{ __('messages.porto') }}
 
         </a>
+
+        <div id="mapGuide" class="map-guide">
+            <button type="button" class="map-guide-close" aria-label="Fechar">×</button>
+
+            <div class="map-guide-icon">🗺️</div>
+
+            <div class="map-guide-content">
+                <strong>A jornada começa aqui</strong>
+
+                <p>
+                    Explore o mapa, complete as missões e avance pela jornada.
+                    <span>Ao final, você poderá disputar prêmios reais.</span>
+                </p>
+            </div>
+        </div>
 
         <div class="map-title">
 
@@ -436,6 +548,15 @@
 
             });
         }
+    </script>
+
+    <script>
+        const mapGuide = document.getElementById('mapGuide');
+        const mapGuideClose = document.querySelector('.map-guide-close');
+
+        mapGuideClose.addEventListener('click', () => {
+            mapGuide.remove();
+        });
     </script>
 
 </body>
