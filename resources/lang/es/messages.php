@@ -207,5 +207,12 @@ return [
 
     'ir_docas' => 'Ir al Puerto',
 
+    'mapa_dica_titulo' => 'La aventura comienza aquí',
+
+    'mapa_dica_texto' =>
+    'Explora el mapa, completa las misiones y avanza en la aventura. Al final, hay tesoros y premios reales esperándote.',
+
+    'mapa_dica_fechar' => 'Continuar aventura',
+
 
 ];

@@ -195,5 +195,12 @@ return [
 
     'ir_docas' => 'Ir para as Docas',
 
+    'mapa_dica_titulo' => 'A jornada começa aqui',
+
+    'mapa_dica_texto' =>
+    'Explore o mapa, complete as missões e avance pela jornada. No fim, há tesouros e prêmios reais esperando por você.',
+
+    'mapa_dica_fechar' => 'Continuar jornada',
+
 
 ];

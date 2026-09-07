@@ -419,16 +419,16 @@
         </a>
 
         <div id="mapGuide" class="map-guide">
-            <button type="button" class="map-guide-close" aria-label="Fechar">×</button>
+            <button type="button" class="map-guide-close"
+                aria-label="Fechar">{{ __('messages.mapa_dica_fechar') }}</button>
 
             <div class="map-guide-icon">🗺️</div>
 
             <div class="map-guide-content">
-                <strong>A jornada começa aqui</strong>
+                <strong>{{ __('messages.mapa_dica_titulo') }}</strong>
 
                 <p>
-                    Explore o mapa, complete as missões e avance pela jornada.
-                    <span>Ao final, você poderá disputar prêmios reais.</span>
+                    {{ __('messages.mapa_dica_texto') }}
                 </p>
             </div>
         </div>
