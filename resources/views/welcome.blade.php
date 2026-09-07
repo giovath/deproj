@@ -420,7 +420,7 @@
 
         <div id="mapGuide" class="map-guide">
             <button type="button" class="map-guide-close"
-                aria-label="Fechar">{{ __('messages.mapa_dica_fechar') }}</button>
+                aria-label="Fechar">x</button>
 
             <div class="map-guide-icon">🗺️</div>
 
