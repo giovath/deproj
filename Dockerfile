@@ -1,7 +1,7 @@
 # -------------------------
 # Stage 1 — Build (Composer)
 # -------------------------
-FROM php:8.3-fpm AS builder
+FROM php:8.3.36-fpm AS builder
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -28,7 +28,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-di
 # -------------------------
 # Stage 2 — Production image
 # -------------------------
-FROM php:8.3-fpm
+FROM php:8.3.36-fpm
+
+RUN printf '%s\n' 'session.upload_progress.enabled = Off' > /usr/local/etc/php/conf.d/99-security.ini
 
 # Install only what is needed at runtime
 RUN apt-get update && apt-get install -y \
