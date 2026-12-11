@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+.docker
+docker-compose.yaml
+vendor
+node_modules
+.phpunit.result.cache
+.phpunit.cache
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\TikTokAuthController;
@@ -12,14 +12,24 @@ use App\Services\Games\GameCatalogService;
 
 use Illuminate\Support\Facades\Log;
 
+use App\Models\User;
+
 use App\Services\CaptainService;
 use App\Services\CaptainWalletService;
 use App\Services\CaptainStateService;
-use App\Services\CaptainRankingService;
 use App\Services\TreasureProgressService;
 
+use App\Models\DailyTreasureProgress;
+use App\Models\CaptainWallet;
+use Illuminate\Support\Facades\DB;
 
 use App\Http\Controllers\ExpeditionController;
+
+use App\Services\EconomyService;
+
+use App\Http\Controllers\RelicRedemptionController;
+
+use App\Http\Controllers\Admin\RelicRedemptionAdminController;
 
 Route::get('/', function (
     CaptainService $captainService,
@@ -69,6 +79,7 @@ Route::get('/auth/tiktok/callback', [TikTokAuthController::class, 'callback'])
     ->name('auth.tiktok.callback');
 
 
+
 Route::get('/ilha-da-fortuna', function (
     Request $request,
     CaptainService $captainService,
@@ -77,447 +88,411 @@ Route::get('/ilha-da-fortuna', function (
 
     $captain = $captainService->getOrCreate();
 
-
     $wallet = $walletService->getOrCreate($captain);
-
 
     $ref = $request->query('ref');
 
+    if ($ref && !$captain->referred_by_captain_id) {
 
-    if ($ref) {
-
-        $referrer = Captain::where(
-            'ref_code',
+        \Illuminate\Support\Facades\DB::transaction(function () use (
+            $captain,
             $ref
-        )->first();
+        ) {
 
+            $currentCaptain = Captain::whereKey($captain->id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($referrer && $referrer->id !== $captain->id) {
+            if (!$currentCaptain || $currentCaptain->referred_by_captain_id) {
+                return;
+            }
 
-            session([
-                'referred_by' => $referrer->id
-            ]);
-        }
+            $referrer = Captain::where('ref_code', $ref)->first();
+
+            if (
+                $referrer &&
+                $referrer->id !== $currentCaptain->id &&
+                $referrer->referred_by_captain_id !== $currentCaptain->id
+            ) {
+                $currentCaptain->update([
+                    'referred_by_captain_id' => $referrer->id,
+                ]);
+            }
+        });
     }
-
 
     return view('ilha-da-fortuna', compact('wallet'));
 });
+
+
 
 Route::get('/navio', function (
     CaptainService $captainService,
     TreasureProgressService $progressService
 ) {
+    $captain = $captainService->getOrCreate();
 
-
-    $captain =
-        $captainService->getOrCreate();
-
-
-    $progress =
-        $progressService->getOrCreate(
-            $captain
-        );
-
+    $progress = $progressService->getOrCreate($captain);
 
     if (!$progress->mission1_completed) {
-
         return redirect('/');
     }
 
-
     return view('navio', [
-
         'captain' => $captain,
-
-        'referralCompleted' =>
-        $captain->referral_completed
-
+        'referralCompleted' => (bool) $captain->referral_completed,
     ]);
 })->name('navio');
+
+
+Route::get('/mission2/status', function (
+    CaptainService $captainService
+) {
+    $captain = $captainService->getOrCreate();
+
+    return response()->json([
+        'completed' => (bool) $captain->referral_completed,
+    ]);
+});
+
+
 
 Route::post('/mission1/complete', function (
     CaptainService $captainService,
     TreasureProgressService $progressService
 ) {
 
+    $captain = $captainService->getOrCreate();
 
-    $captain =
-        $captainService->getOrCreate();
+    \Illuminate\Support\Facades\DB::transaction(function () use (
+        $captain,
+        $progressService
+    ) {
 
+        $progressService->completeMission1($captain);
 
-    $progressService->completeMission1(
-        $captain
-    );
+        $currentCaptain = Captain::whereKey($captain->id)
+            ->lockForUpdate()
+            ->firstOrFail();
 
-
-    if (session()->has('referred_by')) {
-
-
-        $referrer =
-            Captain::find(
-                session('referred_by')
-            );
-
-
-        if ($referrer) {
-
-            $referrer->update([
-                'referral_completed' => true
-            ]);
+        if (!$currentCaptain->referred_by_captain_id) {
+            return;
         }
 
+        $referrer = Captain::whereKey(
+            $currentCaptain->referred_by_captain_id
+        )
+            ->lockForUpdate()
+            ->first();
 
-        session()->forget('referred_by');
-    }
-
+        if ($referrer && !$referrer->referral_completed) {
+            $referrer->update([
+                'referral_completed' => true,
+            ]);
+        }
+    });
 
     return response()->json([
-        'success' => true
+        'success' => true,
     ]);
 });
+
+
 
 Route::post('/mission2/complete', function (
     CaptainService $captainService,
     TreasureProgressService $progressService
 ) {
+    $captain = $captainService->getOrCreate();
 
-    $captain =
-        $captainService->getOrCreate();
-
-
-    $progressService->completeMission2(
-        $captain
-    );
-
+    try {
+        $progressService->completeMission2($captain);
+    } catch (\RuntimeException $exception) {
+        return response()->json([
+            'success' => false,
+            'message' => $exception->getMessage(),
+        ], 422);
+    }
 
     return response()->json([
-        'success' => true
+        'success' => true,
     ]);
 });
+
 
 Route::get('/tesouro', function (
     CaptainService $captainService,
     TreasureProgressService $progressService
 ) {
+    $captain = $captainService->getOrCreate();
+    $progress = $progressService->getOrCreate($captain);
 
-
-    $captain =
-        $captainService->getOrCreate();
-
-
-    $progress =
-        $progressService->getOrCreate(
-            $captain
-        );
-
-
-    // Usuário logado: verifica o tempo do baú diário
     if (Auth::check()) {
-
-
-        $nextTreasure =
-            Auth::user()->next_treasure_at;
-
+        $nextTreasure = Auth::user()->next_treasure_at;
 
         if ($nextTreasure && now()->lt($nextTreasure)) {
-
-
             return redirect('/porto')
-                ->with(
-                    'message',
-                    'Seu baú diário ainda não está disponível.'
-                );
+                ->with('message', 'Seu baÃº diÃ¡rio ainda nÃ£o estÃ¡ disponÃ­vel.');
         }
     }
-
-
-    // Precisa concluir as missões antes de abrir o baú
 
     if (!$progress->treasure_available) {
-
-
-        if (!$progress->treasure_available) {
-
-            dd([
-                'captain_id' => $captain->id,
-                'user_id' => $captain->user_id,
-                'mission1_completed' => $progress->mission1_completed,
-                'mission2_completed' => $progress->mission2_completed,
-                'treasure_available' => $progress->treasure_available,
-                'treasure_collected' => $progress->treasure_collected,
-            ]);
-        }
+        return redirect('/porto')
+            ->with('message', 'Conclua as missÃµes para liberar seu baÃº.');
     }
-
 
     return view('tesouro');
 });
 
+
 Route::post('/tesouro/coletar', function (
     CaptainService $captainService,
-    CaptainStateService $stateService,
-    TreasureProgressService $progressService
+    CaptainWalletService $walletService,
+    TreasureProgressService $progressService,
+    EconomyService $economyService
 ) {
+    $result = DB::transaction(function () use (
+        $captainService,
+        $walletService,
+        $progressService,
+        $economyService
+    ) {
+        /*
+         * Bloqueia o usuÃ¡rio autenticado para impedir
+         * duas coletas no mesmo intervalo diÃ¡rio.
+         */
+        $user = null;
 
-    $user = Auth::user();
+        if (Auth::check()) {
+            $user = User::query()
+                ->whereKey(Auth::id())
+                ->lockForUpdate()
+                ->firstOrFail();
 
+            if (
+                $user->next_treasure_at &&
+                now()->lt($user->next_treasure_at)
+            ) {
+                return [
+                    'success' => false,
+                    'message' => 'BaÃº diÃ¡rio indisponÃ­vel.'
+                ];
+            }
+        }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Recupera capitão
-    |--------------------------------------------------------------------------
-    */
+        $captain = $captainService->getOrCreate();
 
-    $captain = $captainService->getOrCreate();
+        /*
+         * Bloqueia o progresso diÃ¡rio para impedir
+         * que duas requisiÃ§Ãµes coletem o mesmo baÃº.
+         */
+        $progress = $progressService->getOrCreate($captain);
 
+        $progress = DailyTreasureProgress::query()
+            ->whereKey($progress->id)
+            ->lockForUpdate()
+            ->firstOrFail();
 
+        if (!$progress->treasure_available) {
+            return [
+                'success' => false,
+                'message' => 'Tesouro ainda nÃ£o liberado.'
+            ];
+        }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Verifica progresso das missões
-    |--------------------------------------------------------------------------
-    */
+        /*
+         * Utiliza os parÃ¢metros da configuraÃ§Ã£o econÃ´mica ativa.
+         */
+        $ruleSet = $economyService->activeRuleSet();
 
-    $progress = $progressService->getOrCreate($captain);
+        $coins = $economyService->drawDailyTreasureCoins(
+            $ruleSet
+        );
 
+        /*
+         * Credita as moedas e registra a movimentaÃ§Ã£o.
+         */
+        $wallet = $walletService->credit(
+            $captain,
+            'coins',
+            $coins,
+            'daily_treasure',
+            $progress->id,
+            'Recompensa do baÃº diÃ¡rio'
+        );
 
-    if (!$progress->treasure_available) {
+        /*
+         * Atualiza o cooldown do usuÃ¡rio autenticado.
+         */
+        if ($user) {
+            $user->next_treasure_at = now()->addDay();
+            $user->save();
+        }
+
+        /*
+         * Marca o baÃº como coletado na mesma transaÃ§Ã£o.
+         */
+        $progress->update([
+            'treasure_available' => false,
+            'treasure_collected' => true,
+        ]);
+
+        return [
+            'success' => true,
+            'coins' => $coins,
+            'wallet_coins' => $wallet->coins,
+        ];
+    });
+
+    if ($result['success']) {
+        session([
+            'coins' => $result['wallet_coins'],
+            'treasure_collected' => true,
+        ]);
 
         return response()->json([
-
-            'success' => false,
-
-            'message' => 'Tesouro ainda não liberado.'
-
+            'success' => true,
+            'coins' => $result['coins'],
         ]);
     }
 
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Controle diário para usuário autenticado
-    |--------------------------------------------------------------------------
-    */
-
-    if ($user) {
-
-
-        if (
-            $user->next_treasure_at &&
-            now()->lt($user->next_treasure_at)
-        ) {
-
-
-            return response()->json([
-
-                'success' => false,
-
-                'message' => 'Baú diário indisponível.'
-
-            ]);
-        }
-    }
-
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Gera recompensa
-    |--------------------------------------------------------------------------
-    */
-
-    $coins = random_int(100, 199);
-
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Adiciona moedas na carteira
-    |--------------------------------------------------------------------------
-    */
-
-    $stateService->addCoins(
-
-        $captain,
-
-        $coins
-
-    );
-
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Define próximo baú do usuário autenticado
-    |--------------------------------------------------------------------------
-    */
-
-    if ($user) {
-
-
-        $user->next_treasure_at =
-            now()->addDay();
-
-
-        $user->save();
-    }
-
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Finaliza progresso do tesouro
-    |--------------------------------------------------------------------------
-    */
-
-    $progress->update([
-
-        'treasure_available' => false,
-
-        'treasure_collected' => true,
-
-    ]);
-
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sessões auxiliares (opcional)
-    |--------------------------------------------------------------------------
-    */
-
-    session([
-
-        'coins' =>
-        session('coins', 0) + $coins,
-
-        'treasure_collected' => true,
-
-    ]);
-
-
-
     return response()->json([
-
-        'success' => true,
-
-        'coins' => $coins
-
+        'success' => false,
+        'message' => $result['message'],
     ]);
 });
 
+
+
 Route::get('/porto', function (
     CaptainService $captainService,
-    CaptainStateService $stateService,
-    CaptainRankingService $rankingService
+    CaptainStateService $stateService
 ) {
-
     $coins = 0;
     $participations = 0;
     $relics = 0;
 
-
     $captain = $captainService->current();
 
+    if (Auth::check()) {
+        $captain = $captainService->getOrCreate();
+    }
 
     if ($captain) {
-
         $wallet = $stateService->wallet($captain);
 
-
         $coins = $wallet->coins;
-
         $participations = $wallet->participations;
-
         $relics = $wallet->relics;
     }
 
+    $products = \App\Models\CatalogProduct::query()
+        ->where('is_active', true)
+        ->where(function ($query) {
+            $query->whereNull('starts_at')
+                ->orWhere('starts_at', '<=', now());
+        })
+        ->where(function ($query) {
+            $query->whereNull('ends_at')
+                ->orWhere('ends_at', '>=', now());
+        })
+        ->orderBy('sort_order')
+        ->orderBy('relic_price')
+        ->get();
+
+    $redemptions = $captain
+        ? $captain->redemptions()->latest()->get()
+        : collect();
 
     return view('porto', [
-
         'coins' => $coins,
-
         'participations' => $participations,
-
         'relics' => $relics,
-
-        'ranking' => $rankingService->top(),
-
+        'products' => $products,
+        'redemptions' => $redemptions,
         'treasureState' => $stateService->treasureState(),
-
     ]);
 });
+
+Route::post(
+    '/resgates',
+    [RelicRedemptionController::class, 'store']
+)->name('redemptions.store');
+
 
 Route::post(
     '/jogos/comprar-participacao',
     function (
         CaptainService $captainService,
-        CaptainStateService $stateService
+        CaptainWalletService $walletService,
+        EconomyService $economyService
     ) {
-
-
         $captain = $captainService->current();
 
-
         if (!$captain) {
-
             return response()->json([
                 'success' => false,
-                'message' => 'Capitão não encontrado'
+                'message' => 'CapitÃ£o nÃ£o encontrado.'
             ]);
         }
 
+        try {
+            $result = DB::transaction(function () use (
+                $captain,
+                $walletService,
+                $economyService
+            ) {
+                $ruleSet = $economyService->activeRuleSet();
 
-        $wallet = $stateService->wallet(
-            $captain
-        );
+                $cost = $economyService->expeditionCost($ruleSet);
 
+                /*
+                 * Debita moedas e registra a movimentaÃ§Ã£o.
+                 */
+                $walletService->debit(
+                    $captain,
+                    'coins',
+                    $cost,
+                    'participation_purchase',
+                    null,
+                    'Compra de participaÃ§Ã£o para expediÃ§Ã£o'
+                );
 
-        if ($wallet->coins < 100) {
+                /*
+                 * Credita uma participaÃ§Ã£o e registra a movimentaÃ§Ã£o.
+                 */
+                $wallet = $walletService->credit(
+                    $captain,
+                    'participations',
+                    1,
+                    'participation_purchase',
+                    null,
+                    'ParticipaÃ§Ã£o adquirida com moedas'
+                );
 
+                return [
+                    'success' => true,
+                    'coins' => $wallet->coins,
+                    'participations' => $wallet->participations,
+                ];
+            });
+        } catch (\RuntimeException $exception) {
             return response()->json([
                 'success' => false,
-                'message' => 'Moedas insuficientes'
+                'message' => $exception->getMessage(),
             ]);
         }
-
-
-
-        $wallet->decrement(
-            'coins',
-            100
-        );
-
-
-        $wallet->increment(
-            'participations'
-        );
-
-
 
         session([
-
-            'coins' => $wallet->coins,
-
-            'participations' => $wallet->participations
-
+            'coins' => $result['coins'],
+            'participations' => $result['participations'],
         ]);
 
-
-
-        return response()->json([
-
-            'success' => true,
-
-            'coins' => $wallet->coins,
-
-            'participations' => $wallet->participations
-
-        ]);
+        return response()->json($result);
     }
 );
+
+
 
 Route::get('/jogos', [GameController::class, 'index']);
 
@@ -539,6 +514,51 @@ Route::post(
 );
 
 Route::get('/jogo/{game}', [GameController::class, 'play']);
+
+/**
+ * AdministraÃ§Ã£o de resgates
+ * Acesso exclusivo a contas autorizadas.
+ */
+Route::middleware('admin')
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [RelicRedemptionAdminController::class, 'index']
+        )->name('dashboard');
+
+        Route::get(
+            '/resgates',
+            [RelicRedemptionAdminController::class, 'index']
+        )->name('redemptions.index');
+
+        Route::get(
+            '/resgates/{id}',
+            [RelicRedemptionAdminController::class, 'show']
+        )->name('redemptions.show');
+
+        Route::post(
+            '/resgates/{id}/aprovar',
+            [RelicRedemptionAdminController::class, 'approve']
+        )->name('redemptions.approve');
+
+        Route::post(
+            '/resgates/{id}/enviar',
+            [RelicRedemptionAdminController::class, 'ship']
+        )->name('redemptions.ship');
+
+        Route::post(
+            '/resgates/{id}/concluir',
+            [RelicRedemptionAdminController::class, 'complete']
+        )->name('redemptions.complete');
+
+        Route::post(
+            '/resgates/{id}/cancelar',
+            [RelicRedemptionAdminController::class, 'cancel']
+        )->name('redemptions.cancel');
+    });
 
 
 /**

@@ -1,19 +1,6 @@
 <?php
 
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -36,24 +23,24 @@ return [
     ],
 
     'tiktok' => [
-        'client_id'     => env('TIKTOK_CLIENT_KEY'),
+        'client_id' => env('TIKTOK_CLIENT_KEY'),
         'client_secret' => env('TIKTOK_CLIENT_SECRET'),
-        'redirect'      => env('TIKTOK_REDIRECT_URI'),
+        'redirect' => env('TIKTOK_REDIRECT_URI'),
+
+        'admin_ids' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('TIKTOK_ADMIN_IDS', ''))
+        ))),
     ],
 
     'gamezop' => [
         'token' => env('GAMEZOP_API_TOKEN'),
-        'lang'  => env('GAMEZOP_LANG', 'pt'),
+        'lang' => env('GAMEZOP_LANG', 'pt'),
     ],
 
     'gamepix' => [
-
         'feed' => env('GAMEPIX_FEED'),
-
         'sid' => env('GAMEPIX_SID'),
-
         'pagination' => env('GAMEPIX_PAGINATION', 48),
-
     ],
-
 ];

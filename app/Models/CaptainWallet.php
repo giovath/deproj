@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CaptainWallet extends Model
 {
@@ -11,12 +13,19 @@ class CaptainWallet extends Model
         'coins',
         'participations',
         'relics',
-        'weekly_relics'
     ];
 
-
-    public function captain()
+    public function captain(): BelongsTo
     {
         return $this->belongsTo(Captain::class);
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(
+            WalletTransaction::class,
+            'captain_id',
+            'captain_id'
+        );
     }
 }

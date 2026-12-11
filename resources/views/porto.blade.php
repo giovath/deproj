@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -18,497 +17,471 @@
         }
 
         body {
-
             min-height: 100vh;
-
             display: flex;
             justify-content: center;
-            align-items: center;
-
+            align-items: flex-start;
             background:
                 linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, .85)),
                 url('/images/treasure-room-bg.jpg');
-
             background-size: cover;
             background-position: center;
-
+            background-attachment: fixed;
             font-family: Arial, sans-serif;
-
             padding: 20px;
-
         }
 
         .container {
-
             width: 100%;
-            max-width: 470px;
-
-            background: rgba(20, 12, 5, .92);
-
+            max-width: 600px;
+            background: rgba(20, 12, 5, .94);
             border-radius: 24px;
-
             border: 2px solid rgba(212, 170, 74, .25);
-
             padding: 28px;
-
             color: #f5deb3;
-
         }
 
-
-        /*==============================
-            TOPO
-        ==============================*/
-
         .topbar {
-
             display: flex;
-
             justify-content: space-between;
-
             align-items: center;
-
             margin-bottom: 25px;
-
             flex-wrap: wrap;
-
             gap: 12px;
-
         }
 
         h1 {
-
             color: #f0c36a;
-
             font-size: 1.6rem;
-
         }
 
         .profile {
-
             display: flex;
-
             align-items: center;
-
             gap: 10px;
-
         }
 
         .avatar {
-
             width: 42px;
             height: 42px;
-
             border-radius: 50%;
-
             object-fit: cover;
-
             border: 2px solid #d6a84d;
-
         }
 
         .profile-name {
-
             font-size: .9rem;
-
             color: #f5deb3;
-
             max-width: 120px;
-
             overflow: hidden;
-
             text-overflow: ellipsis;
-
             white-space: nowrap;
-
         }
 
         .login-button {
-
             border: 1px solid rgba(212, 170, 74, .4);
-
             cursor: pointer;
-
             padding: 10px 18px;
-
             border-radius: 999px;
-
             background: rgba(212, 170, 74, .15);
-
             color: #f0c36a;
-
             font-family: Arial, sans-serif;
-
             font-weight: bold;
-
             font-size: .9rem;
-
             transition: .25s ease;
-
         }
 
         .login-button:hover {
-
             background: rgba(212, 170, 74, .3);
-
             transform: translateY(-2px);
-
         }
-
-
-        /*==============================
-            CARDS
-        ==============================*/
 
         .wallet,
         .section {
-
             background: rgba(255, 255, 255, .05);
-
             border-radius: 16px;
-
             padding: 18px;
-
             margin-bottom: 18px;
-
         }
 
         .wallet-title {
-
             font-size: .95rem;
-
             opacity: .9;
-
         }
 
         .wallet-value {
-
             font-size: 2rem;
-
             font-weight: bold;
-
             color: #f0c36a;
-
             margin: 6px 0;
-
         }
 
         .section h2 {
-
             color: #f0c36a;
-
             margin-bottom: 10px;
-
             font-size: 1.1rem;
-
         }
 
         .section p {
-
             line-height: 1.5;
-
         }
 
         .small {
-
             margin-top: 10px;
-
             opacity: .75;
-
             font-size: .9rem;
-
-        }
-
-
-        /*==============================
-            RANKING
-        ==============================*/
-
-        .reward-list {
-
-            margin-top: 12px;
-
-            display: flex;
-
-            flex-direction: column;
-
-            gap: 8px;
-
-        }
-
-        .reward-item {
-
-            display: flex;
-
-            justify-content: space-between;
-
-            align-items: center;
-
-            background: rgba(255, 255, 255, .05);
-
-            padding: 10px 12px;
-
-            border-radius: 10px;
-
-        }
-
-        .reward-left {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 8px;
-
-        }
-
-
-        /*==============================
-            BOTÃO
-        ==============================*/
-
-        button {
-
-            width: 100%;
-
-            border: none;
-
-            border-radius: 16px;
-
-            padding: 16px;
-
-            font-size: 1rem;
-
-            font-weight: bold;
-
-            cursor: pointer;
-
-            color: white;
-
-            background: linear-gradient(180deg, #d6a84d, #b98526);
-
-            transition: .2s;
-
-            margin-top: 12px;
-
-        }
-
-        button:hover {
-
-            transform: translateY(-2px);
-
-        }
-
-        .ranking-avatar {
-
-            width: 30px;
-            height: 30px;
-
-            border-radius: 50%;
-
-            object-fit: cover;
-
-            border: 2px solid #d6a84d;
-
-        }
-
-        /*==============================
-    LOGIN MODAL
-==============================*/
-
-        .modal-overlay {
-
-            display: none;
-
-            position: fixed;
-
-            inset: 0;
-
-            background: rgba(0, 0, 0, .75);
-
-            z-index: 100;
-
-            justify-content: center;
-
-            align-items: center;
-
-            padding: 20px;
-
-        }
-
-
-        .modal-box {
-
-            width: 100%;
-
-            max-width: 350px;
-
-            background: #140c05;
-
-            border: 2px solid rgba(212, 170, 74, .4);
-
-            border-radius: 20px;
-
-            padding: 25px;
-
-            text-align: center;
-
-            color: #f5deb3;
-
-        }
-
-
-        .modal-box h2 {
-
-            color: #f0c36a;
-
-            margin-bottom: 15px;
-
-        }
-
-
-        .modal-box p {
-
-            font-size: .95rem;
-
             line-height: 1.5;
-
-            margin-bottom: 20px;
-
         }
 
-
-        .tiktok-login {
-
-            display: block;
-
-            width: 100%;
-
+        button,
+        .explore-button {
+            border: none;
+            border-radius: 16px;
             padding: 15px;
-
-            border-radius: 14px;
-
-            background: #000;
-
-            color: white;
-
-            text-decoration: none;
-
-            font-weight: bold;
-
             font-size: 1rem;
-
-            transition: .2s;
-
-        }
-
-        .tiktok-login:hover {
-
-            transform: translateY(-2px);
-
-        }
-
-
-        .close-modal {
-
-            margin-top: 15px;
-
+            font-weight: bold;
             cursor: pointer;
-
-            opacity: .7;
-
-        }
-
-        .create-account-link {
-
-            display: inline-block;
-
-            margin-top: 10px;
-
-            color: #d6a84d;
-
-            text-decoration: none;
-
-            font-size: .92rem;
-
+            color: white;
+            background: linear-gradient(180deg, #d6a84d, #b98526);
             transition: .2s;
-
         }
 
-        .create-account-link:hover {
-
-            color: #f0c36a;
-
-            text-decoration: underline;
-
+        button:hover,
+        .explore-button:hover {
+            transform: translateY(-2px);
         }
 
         .explore-button {
-
+            display: block;
             width: 100%;
-
-            border: none;
-
-            border-radius: 16px;
-
-            padding: 16px;
-
-            font-size: 1rem;
-
-            font-weight: bold;
-
-            cursor: pointer;
-
-            color: white;
-
-            background: linear-gradient(180deg, #d6a84d, #b98526);
-
-            transition: .2s;
-
             margin-top: 12px;
-
+            text-align: center;
+            text-decoration: none;
         }
 
         .map-return {
-
             display: inline-flex;
-
             align-items: center;
-
             gap: 6px;
-
             margin-bottom: 18px;
-
             padding: 8px 14px;
-
             border-radius: 999px;
-
             background: rgba(212, 170, 74, .15);
-
             border: 1px solid rgba(212, 170, 74, .25);
-
             color: #f0c36a;
-
             font-size: .85rem;
-
             font-weight: bold;
-
             text-decoration: none;
-
             transition: .25s ease;
-
         }
-
 
         .map-return:hover {
-
             background: rgba(212, 170, 74, .25);
-
             transform: translateY(-2px);
+        }
 
+        /* MENSAGENS */
+
+        .alert {
+            padding: 13px 15px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+            font-size: .92rem;
+        }
+
+        .alert-success {
+            background: rgba(50, 150, 80, .15);
+            border: 1px solid rgba(80, 190, 110, .4);
+            color: #a9e6b5;
+        }
+
+        .alert-error {
+            background: rgba(190, 60, 45, .15);
+            border: 1px solid rgba(220, 90, 70, .4);
+            color: #ffb5a8;
+        }
+
+        /* CATÁLOGO */
+
+        .catalog-intro {
+            opacity: .8;
+            font-size: .92rem;
+            margin-bottom: 16px;
+        }
+
+        .product-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, .055);
+            border: 1px solid rgba(212, 170, 74, .18);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            background: rgba(0, 0, 0, .2);
+        }
+
+        .product-placeholder {
+            height: 145px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.8rem;
+            background: rgba(0, 0, 0, .2);
+        }
+
+        .product-content {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-name {
+            color: #f0c36a;
+            font-weight: bold;
+            font-size: .98rem;
+            line-height: 1.35;
+            margin-bottom: 7px;
+        }
+
+        .product-description {
+            font-size: .82rem;
+            line-height: 1.4;
+            opacity: .75;
+            margin-bottom: 12px;
+            white-space: pre-line;
+        }
+
+        .product-price {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #f0c36a;
+            margin-top: auto;
+        }
+
+        .product-stock {
+            font-size: .78rem;
+            opacity: .7;
+            margin-top: 5px;
+        }
+
+        .product-card button {
+            width: 100%;
+            border-radius: 0;
+            margin-top: 12px;
+            padding: 12px 8px;
+            font-size: .85rem;
+        }
+
+        .product-card button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-catalog {
+            text-align: center;
+            padding: 25px 10px;
+            opacity: .75;
+            line-height: 1.6;
+        }
+
+        /* HISTÓRICO */
+
+        .redemption-item {
+            background: rgba(255, 255, 255, .045);
+            border: 1px solid rgba(212, 170, 74, .15);
+            padding: 13px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .redemption-title {
+            color: #f0c36a;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .redemption-meta {
+            font-size: .84rem;
+            line-height: 1.6;
+            opacity: .8;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(212, 170, 74, .15);
+            color: #f0c36a;
+            font-size: .78rem;
+            font-weight: bold;
+        }
+
+        /* MODAIS */
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .82);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 390px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #140c05;
+            border: 2px solid rgba(212, 170, 74, .4);
+            border-radius: 20px;
+            padding: 24px;
+            color: #f5deb3;
+        }
+
+        .modal-box h2 {
+            color: #f0c36a;
+            margin-bottom: 12px;
+        }
+
+        .modal-box p {
+            font-size: .92rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .modal-center {
+            text-align: center;
+            max-width: 350px;
+        }
+
+        .tiktok-login {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 14px;
+            background: #000;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .create-account-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #d6a84d;
+            text-decoration: none;
+            font-size: .92rem;
+        }
+
+        .close-modal {
+            margin-top: 15px;
+            text-align: center;
+            cursor: pointer;
+            opacity: .7;
+            padding: 8px;
+        }
+
+        /* FORMULÁRIO */
+
+        .form-group {
+            margin-bottom: 13px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: .86rem;
+            color: #f0c36a;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(212, 170, 74, .3);
+            background: rgba(255, 255, 255, .07);
+            color: #f5deb3;
+            font-family: Arial, sans-serif;
+            font-size: .92rem;
+        }
+
+        .form-group select option {
+            background: #140c05;
+            color: #f5deb3;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-submit {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .form-cancel {
+            width: 100%;
+            margin-top: 8px;
+            background: rgba(255, 255, 255, .1);
+            color: #f5deb3;
+        }
+
+        .form-note {
+            font-size: .8rem;
+            opacity: .7;
+            line-height: 1.5;
+            margin: 12px 0;
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+
+            .product-list {
+                grid-template-columns: 1fr;
+            }
+
+            .product-image,
+            .product-placeholder {
+                height: 180px;
+            }
         }
     </style>
-
 </head>
 
 <body>
@@ -516,9 +489,7 @@
     <div class="container">
 
         <a href="/" class="map-return">
-
             🗺️ {{ __('messages.voltar_mapa') }}
-
         </a>
 
         <div class="topbar">
@@ -526,102 +497,100 @@
             <h1>⚓ {{ __('messages.porto') }}</h1>
 
             @guest
-
-                <button class="login-button" data-event="login_click" onclick="openLoginModal()">
-
+                <button type="button" class="login-button" onclick="openLoginModal()">
                     {{ __('messages.entrar') }}
-
                 </button>
             @else
                 <div class="profile">
-
-                    <img class="avatar" src="{{ Auth::user()->avatar }}" alt="Avatar">
+                    <img class="avatar" src="{{ Auth::user()->avatar ?: asset('images/avatar.png') }}" alt="Avatar">
 
                     <div class="profile-name">
-
                         {{ Auth::user()->name }}
-
                     </div>
-
                 </div>
-
             @endguest
 
         </div>
 
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
 
+        @if (session('error'))
+            <div class="alert alert-error">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-error">
+                <strong>Não foi possível enviar sua solicitação:</strong>
+
+                <ul style="margin: 8px 0 0 20px;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <!-- CARTEIRAS -->
 
         <div class="wallet">
 
             <div class="wallet-title">
-
                 💰 {{ __('messages.ouro_capitao') }}
-
             </div>
 
             <div class="wallet-value">
-
                 {{ $coins }}
-
             </div>
 
             <div>
-
                 {{ __('messages.moedas_disponiveis') }}
-
             </div>
 
         </div>
-
-
 
         <div class="wallet">
 
             <div class="wallet-title">
-
-                🏺 {{ __('messages.reliquias') }}
-
+                🪙 {{ __('messages.reliquias') }}
             </div>
 
             <div class="wallet-value">
-
                 {{ $relics }}
-
             </div>
 
             <div>
-
                 {{ __('messages.reliquias_conquistadas') }}
-
             </div>
 
         </div>
 
-
+        <!-- EXPEDIÇÕES -->
 
         <div class="section">
 
             <h2>
-
                 ⚓ {{ __('messages.expedicoes_premiadas') }}
-
             </h2>
 
             <p>
-
                 {{ __('messages.possui_participacoes', [
                     'count' => $participations,
                 ]) }}
-
             </p>
 
             <div class="small">
-
                 {{ __('messages.use_participacoes') }}
-
             </div>
 
         </div>
+
+        <!-- BAÚ DIÁRIO -->
 
         @auth
 
@@ -634,10 +603,8 @@
                         {{ __('messages.daily_chest_available') }}
                     </p>
 
-                    <a href="/" class="explore-button" style="text-decoration:none;text-align:center;display:block;">
-
+                    <a href="/" class="explore-button">
                         🗺️ {{ __('messages.buscar_tesouro') }}
-
                     </a>
 
                 </div>
@@ -651,9 +618,7 @@
                     </p>
 
                     <div class="wallet-value" style="font-size:1.4rem">
-
                         {{ $treasureState['remaining'] }}
-
                     </div>
 
                 </div>
@@ -661,169 +626,222 @@
 
         @endauth
 
-
         @guest
 
             <div class="section">
 
-                🎁 {{ __('messages.bau_tesouro') }}
+                <h2>🎁 {{ __('messages.bau_tesouro') }}</h2>
 
                 <p>
-
                     {{ __('messages.explore_map') }}
-
                 </p>
 
                 <div class="small">
-
                     {{ __('messages.login_unlock') }}
-
                 </div>
 
             </div>
 
         @endguest
 
-        <div class="section reward-box">
-
-            <h2>
-                🎁 {{ __('messages.weekly_rewards') }}
-            </h2>
-
-
-            <div class="reward-list">
-
-                <div class="reward-item">
-
-                    <span>
-                        🥇 {{ __('messages.first_captain') }}
-                    </span>
-
-                    <strong>
-                        R$ 20
-                    </strong>
-
-                </div>
-
-
-                <div class="reward-item">
-
-                    <span>
-                        🥈 {{ __('messages.second_captain') }}
-                    </span>
-
-                    <strong>
-                        R$ 10
-                    </strong>
-
-                </div>
-
-
-                <div class="reward-item">
-
-                    <span>
-                        🥉 {{ __('messages.third_captain') }}
-                    </span>
-
-                    <strong>
-                        R$ 5
-                    </strong>
-
-                </div>
-
-
-            </div>
-
-
-            <div class="small">
-
-                {{ __('messages.compete_ranking') }}
-
-            </div>
-
-
-        </div>
-
-
+        <!-- CATÁLOGO -->
 
         <div class="section">
 
-            <h2>
+            <h2>🏆 Catálogo de Recompensas</h2>
 
-                🏆 {{ __('messages.ranking_capitaes') }}
+            <p class="catalog-intro">
+                Troque suas relíquias por recompensas físicas.
+                Confira os produtos disponíveis e escolha sua próxima conquista.
+            </p>
 
-            </h2>
+            @if ($products->isEmpty())
 
-            <div class="reward-list">
+                <div class="empty-catalog">
+                    Nenhuma recompensa disponível no momento.
+                    Volte em breve para conferir as novidades!
+                </div>
+            @else
+                <div class="product-list">
 
-                @forelse($ranking as $index => $item)
-                    <div class="reward-item">
+                    @foreach ($products as $product)
+                        <div class="product-card">
 
-                        <div class="reward-left">
+                            @if ($product->image_url)
+                                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="product-image"
+                                    loading="lazy">
+                            @else
+                                <div class="product-placeholder">
+                                    🎁
+                                </div>
+                            @endif
 
-                            @switch($index)
-                                @case(0)
-                                    🥇
-                                @break
+                            <div class="product-content">
 
-                                @case(1)
-                                    🥈
-                                @break
+                                <div class="product-name">
+                                    {{ $product->name }}
+                                </div>
 
-                                @case(2)
-                                    🥉
-                                @break
+                                @if ($product->description)
+                                    <div class="product-description">
+                                        {{ $product->description }}
+                                    </div>
+                                @endif
 
-                                @default
-                                    🏴‍☠️
-                            @endswitch
-                            <img src="{{ $item->captain->user?->avatar ?? asset('images/avatar.png') }}"
-                                class="ranking-avatar" alt="Avatar">
+                                <div class="product-price">
+                                    🪙 {{ number_format($product->relic_price, 0, ',', '.') }}
+                                    relíquias
+                                </div>
 
-                            <span>
+                                <div class="product-stock">
 
-                                {{ $item->captain->user?->name ?? __('messages.anonymous_captain') }}
+                                    @if ($product->stock === null)
+                                        Disponibilidade limitada ao período do catálogo.
+                                    @elseif ($product->stock > 0)
+                                        {{ $product->stock }}
+                                        {{ $product->stock === 1 ? 'unidade disponível' : 'unidades disponíveis' }}
+                                    @else
+                                        Produto esgotado.
+                                    @endif
 
-                            </span>
+                                </div>
+
+                            </div>
+
+                            @if ($product->stock !== null && $product->stock <= 0)
+                                <button type="button" disabled>
+                                    Esgotado
+                                </button>
+                            @elseif (Auth::check())
+                                <button type="button"
+                                    onclick="openRedemptionModal(
+                                        {{ $product->id }},
+                                        @js($product->name),
+                                        {{ $product->relic_price }}
+                                    )">
+                                    Resgatar produto
+                                </button>
+                            @else
+                                <button type="button" onclick="openLoginModal()">
+                                    Entrar para resgatar
+                                </button>
+                            @endif
+
+                        </div>
+                    @endforeach
+
+                </div>
+
+            @endif
+
+        </div>
+
+        <!-- HISTÓRICO -->
+
+        @auth
+
+            <div class="section">
+
+                <h2>📦 Meus Resgates</h2>
+
+                @forelse ($redemptions as $redemption)
+                    <div class="redemption-item">
+
+                        <div class="redemption-title">
+                            {{ $redemption->product_name }}
+                        </div>
+
+                        <div class="redemption-meta">
+
+                            Relíquias utilizadas:
+                            {{ number_format($redemption->relics_spent, 0, ',', '.') }}
+
+                            <br>
+
+                            Solicitação:
+                            {{ $redemption->created_at->format('d/m/Y H:i') }}
+
+                            <br>
+
+                            Destinatário:
+                            {{ $redemption->recipient_name }}
 
                         </div>
 
-                        <strong>
+                        <div class="status">
 
-                            {{ $item->relics }} 🏺
+                            @switch($redemption->status)
+                                @case('requested')
+                                    Solicitação recebida
+                                @break
 
-                        </strong>
+                                @case('approved')
+                                    Aprovado
+                                @break
+
+                                @case('shipped')
+                                    Enviado
+                                @break
+
+                                @case('completed')
+                                    Concluído
+                                @break
+
+                                @case('cancelled')
+                                    Cancelado
+                                @break
+
+                                @default
+                                    {{ $redemption->status }}
+                            @endswitch
+
+                        </div>
+
+                        @if ($redemption->tracking_code)
+                            <div class="redemption-meta" style="margin-top:8px">
+
+                                Código de rastreio:
+                                {{ $redemption->tracking_code }}
+
+                                @if ($redemption->tracking_url)
+                                    <br>
+
+                                    <a href="{{ $redemption->tracking_url }}" target="_blank" rel="noopener noreferrer"
+                                        style="color:#f0c36a">
+                                        Acompanhar entrega
+                                    </a>
+                                @endif
+
+                            </div>
+                        @endif
 
                     </div>
 
                     @empty
 
-                        <p>
-
-                            {{ __('messages.no_captains') }}
-
+                        <p class="small">
+                            Você ainda não realizou nenhum resgate.
+                            Suas futuras solicitações aparecerão aqui.
                         </p>
                     @endforelse
 
                 </div>
 
-            </div>
+            @endauth
 
+            <!-- JOGOS -->
 
-
-            <button class="explore-button" data-event="games_open" onclick="location.href='/jogos'">
-
+            <a href="/jogos" class="explore-button">
                 🎮 {{ __('messages.explorar_jogos') }}
-
-            </button>
+            </a>
 
         </div>
 
+        <!-- MODAL LOGIN -->
+
         <div id="loginModal" class="modal-overlay" onclick="closeLoginOutside(event)">
 
-
-            <div class="modal-box">
-
+            <div class="modal-box modal-center">
 
                 <h2>⚓ {{ __('messages.enter_port') }}</h2>
 
@@ -832,59 +850,295 @@
                 </p>
 
                 <a href="{{ route('auth.tiktok.redirect') }}" class="tiktok-login">
-
                     🎵 {{ __('messages.login_tiktok') }}
-
                 </a>
 
                 <p style="margin:18px 0 6px; font-size:.9rem; opacity:.75;">
-
                     {{ __('messages.no_account') }}
-
                 </p>
 
                 <a href="https://www.tiktok.com/d/1/ZS9S8keJLaYsX-0qRmh/" target="_blank" rel="noopener noreferrer"
                     class="create-account-link">
-
                     {{ __('messages.create_account') }} →
-
                 </a>
 
                 <div class="close-modal" onclick="closeLoginModal()">
-
                     {{ __('messages.cancel') }}
-
                 </div>
-
 
             </div>
 
-
         </div>
+
+        <!-- MODAL RESGATE -->
+
+        @auth
+
+            <div id="redemptionModal" class="modal-overlay" onclick="closeRedemptionOutside(event)">
+
+                <div class="modal-box">
+
+                    <h2>🎁 Confirmar resgate</h2>
+
+                    <p>
+                        Preencha os dados para que possamos organizar a entrega da sua recompensa.
+                    </p>
+
+                    <div id="selectedProduct" style="color:#f0c36a;font-weight:bold;margin-bottom:15px"></div>
+
+                    <form method="POST" action="{{ route('redemptions.store') }}">
+
+                        @csrf
+
+                        <input type="hidden" name="product_id" id="redemptionProductId" value="{{ old('product_id') }}">
+
+                        <input type="hidden" name="idempotency_key" id="idempotencyKey"
+                            value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
+
+                        <div class="form-group">
+
+                            <label for="recipient_name">
+                                Nome completo do destinatário *
+                            </label>
+
+                            <input type="text" id="recipient_name" name="recipient_name" maxlength="150" required
+                                value="{{ old('recipient_name') }}">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="contact_preference">
+                                Como prefere ser contatado? *
+                            </label>
+
+                            <select id="contact_preference" name="contact_preference" required>
+
+                                <option value="whatsapp" @selected(old('contact_preference', 'whatsapp') === 'whatsapp')>
+                                    WhatsApp
+                                </option>
+
+                                <option value="phone" @selected(old('contact_preference') === 'phone')>
+                                    Telefone
+                                </option>
+
+                                <option value="email" @selected(old('contact_preference') === 'email')>
+                                    E-mail
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="recipient_phone">
+                                Telefone / WhatsApp
+                            </label>
+
+                            <input type="tel" id="recipient_phone" name="recipient_phone" maxlength="40"
+                                value="{{ old('recipient_phone') }}" placeholder="+55 41 99999-9999">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="recipient_email">
+                                E-mail
+                            </label>
+
+                            <input type="email" id="recipient_email" name="recipient_email" maxlength="254"
+                                value="{{ old('recipient_email') }}" placeholder="seuemail@exemplo.com">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="country_code">
+                                País *
+                            </label>
+
+                            <select id="country_code" name="country_code" required>
+
+                                <option value="BR" @selected(old('country_code', 'BR') === 'BR')>
+                                    Brasil
+                                </option>
+
+                                <option value="US" @selected(old('country_code') === 'US')>
+                                    Estados Unidos
+                                </option>
+
+                                <option value="PT" @selected(old('country_code') === 'PT')>
+                                    Portugal
+                                </option>
+
+                                <option value="CA" @selected(old('country_code') === 'CA')>
+                                    Canadá
+                                </option>
+
+                                <option value="GB" @selected(old('country_code') === 'GB')>
+                                    Reino Unido
+                                </option>
+
+                                <option value="AU" @selected(old('country_code') === 'AU')>
+                                    Austrália
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-row">
+
+                            <div class="form-group">
+
+                                <label for="postal_code">
+                                    CEP / Código postal
+                                </label>
+
+                                <input type="text" id="postal_code" name="postal_code" maxlength="30"
+                                    value="{{ old('postal_code') }}">
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="region">
+                                    Estado / Região
+                                </label>
+
+                                <input type="text" id="region" name="region" maxlength="100"
+                                    value="{{ old('region') }}">
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="city">
+                                Cidade *
+                            </label>
+
+                            <input type="text" id="city" name="city" maxlength="120" required
+                                value="{{ old('city') }}">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="locality">
+                                Bairro / Localidade
+                            </label>
+
+                            <input type="text" id="locality" name="locality" maxlength="120"
+                                value="{{ old('locality') }}">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="address_line1">
+                                Endereço completo *
+                            </label>
+
+                            <input type="text" id="address_line1" name="address_line1" maxlength="255" required
+                                value="{{ old('address_line1') }}" placeholder="Rua, número e referência">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="address_line2">
+                                Complemento
+                            </label>
+
+                            <input type="text" id="address_line2" name="address_line2" maxlength="255"
+                                value="{{ old('address_line2') }}" placeholder="Apartamento, bloco, etc.">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="delivery_instructions">
+                                Instruções adicionais de entrega
+                            </label>
+
+                            <textarea id="delivery_instructions" name="delivery_instructions" maxlength="2000">{{ old('delivery_instructions') }}</textarea>
+
+                        </div>
+
+                        <div class="form-note">
+                            Seus dados serão utilizados para organizar o contato e a entrega da recompensa.
+                        </div>
+
+                        <button type="submit" class="form-submit">
+                            Confirmar solicitação
+                        </button>
+
+                        <button type="button" class="form-cancel" onclick="closeRedemptionModal()">
+                            Cancelar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        @endauth
 
         <script>
             function openLoginModal() {
-
                 document.getElementById('loginModal').style.display = 'flex';
-
             }
 
-
             function closeLoginModal() {
-
                 document.getElementById('loginModal').style.display = 'none';
-
             }
 
             function closeLoginOutside(event) {
-
                 if (event.target.id === 'loginModal') {
-
                     closeLoginModal();
+                }
+            }
 
+            function openRedemptionModal(productId, productName, relicPrice) {
+                const modal = document.getElementById('redemptionModal');
+
+                if (!modal) {
+                    return;
                 }
 
+                document.getElementById('redemptionProductId').value = productId;
+
+                document.getElementById('selectedProduct').textContent =
+                    productName + ' — ' + relicPrice + ' relíquias';
+
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                    document.getElementById('idempotencyKey').value =
+                        window.crypto.randomUUID();
+                }
+
+                modal.style.display = 'flex';
             }
+
+            function closeRedemptionModal() {
+                document.getElementById('redemptionModal').style.display = 'none';
+            }
+
+            function closeRedemptionOutside(event) {
+                if (event.target.id === 'redemptionModal') {
+                    closeRedemptionModal();
+                }
+            }
+
+            @if ($errors->any() && Auth::check() && old('product_id'))
+                document.getElementById('redemptionModal').style.display = 'flex';
+
+                document.getElementById('selectedProduct').textContent =
+                    'Revise os dados da solicitação e tente novamente.';
+            @endif
         </script>
 
     </body>

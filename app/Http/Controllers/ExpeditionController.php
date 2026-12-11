@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Expedition;
 use App\Services\Games\GameCatalogService;
 use App\Services\CaptainService;
-use App\Services\CaptainStateService;
+use App\Services\CaptainWalletService;
+use App\Services\EconomyService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class ExpeditionController extends Controller
 {
@@ -14,259 +19,275 @@ class ExpeditionController extends Controller
         $game,
         GameCatalogService $catalog,
         CaptainService $captainService,
-        CaptainStateService $stateService
+        CaptainWalletService $walletService,
+        EconomyService $economyService
     ) {
-
         $captain = $captainService->current();
 
-
         if (!$captain) {
-
             return redirect('/porto')
                 ->with('error', 'Capitão não encontrado.');
         }
 
-
-        $wallet = $stateService->wallet($captain);
-
-
-
-        if ($wallet->participations <= 0) {
-
-            return redirect('/porto')
-                ->with('error', 'Você não possui participações disponíveis.');
-        }
-
-
-
         $selectedGame = $catalog
             ->games()
-            ->firstWhere('id', $game);
-
-
+            ->firstWhere('id', (string) $game);
 
         if (!$selectedGame) {
-
             return redirect('/jogos')
                 ->with('error', 'Jogo não encontrado.');
         }
 
+        try {
+            $expedition = DB::transaction(function () use (
+                $captain,
+                $selectedGame,
+                $walletService,
+                $economyService
+            ) {
+                /*
+                 * Bloqueia a carteira para serializar
+                 * o início de expedições do mesmo capitão.
+                 */
+                $wallet = $walletService->getOrCreate($captain);
 
+                $wallet = $wallet->newQuery()
+                    ->whereKey($wallet->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Consome participação
-        |--------------------------------------------------------------------------
-        */
+                // Impede mais de uma expedição ativa por capitão.
+                $existing = Expedition::query()
+                    ->where('captain_id', $captain->id)
+                    ->where('status', Expedition::STATUS_STARTED)
+                    ->first();
 
-        $wallet->decrement(
-            'participations'
-        );
+                if ($existing) {
+                    return $existing;
+                }
 
+                if ($wallet->participations <= 0) {
+                    throw new RuntimeException(
+                        'Você não possui participações disponíveis.'
+                    );
+                }
 
+                $ruleSet = $economyService->activeRuleSet();
+
+                $duration = $economyService->expeditionDuration(
+                    $ruleSet
+                );
+
+                /*
+                 * Cria a expedição antes do débito para que
+                 * a movimentação possa referenciar seu ID.
+                 * Tudo permanece na mesma transação.
+                 */
+                $expedition = Expedition::create([
+                    'captain_id' => $captain->id,
+                    'economy_rule_set_id' => $ruleSet->id,
+                    'provider' => $selectedGame->provider,
+                    'game_id' => $selectedGame->id,
+                    'game_slug' => $selectedGame->slug,
+                    'game_title' => $selectedGame->title,
+                    'game_url' => $selectedGame->playUrl,
+                    'status' => Expedition::STATUS_STARTED,
+                    'duration_seconds' => $duration,
+                    'started_at' => now(),
+                    'idempotency_key' => (string) Str::uuid(),
+                ]);
+
+                $walletService->debit(
+                    $captain,
+                    'participations',
+                    1,
+                    'expedition',
+                    $expedition->id,
+                    'Participação consumida no início da expedição'
+                );
+
+                return $expedition;
+            });
+        } catch (RuntimeException $exception) {
+            return redirect('/porto')
+                ->with('error', $exception->getMessage());
+        }
 
         session([
-
-            'participations' => $wallet->participations,
-
-
+            'expedition_id' => $expedition->id,
+            'participations' => $captain->wallet()->value('participations'),
             'expedition_active' => true,
-
-
-            'expedition_game_id' => $selectedGame->id,
-
-
-            'expedition_game_title' => $selectedGame->title,
-
-
-            'expedition_game_url' => $selectedGame->playUrl,
-
-
-            'expedition_game_slug' => $selectedGame->slug,
-
-
-            'expedition_started_at' => now(),
-
-
-            'expedition_duration' => 300,
-
+            'expedition_finished' => false,
         ]);
-
-
 
         return redirect('/expedicao/jogar');
     }
 
-
-
-
-
-    public function play()
+    public function play(CaptainService $captainService)
     {
-        if (!session('expedition_active')) {
+        $captain = $captainService->current();
+        $expeditionId = session('expedition_id');
+
+        if (!$captain || !$expeditionId) {
+            return redirect('/porto');
+        }
+
+        $expedition = Expedition::query()
+            ->where('id', $expeditionId)
+            ->where('captain_id', $captain->id)
+            ->where('status', Expedition::STATUS_STARTED)
+            ->first();
+
+        if (!$expedition) {
+            session([
+                'expedition_active' => false,
+            ]);
 
             return redirect('/porto');
         }
 
-
-
         return view('expedicao-jogar', [
-
-            'gameTitle' => session('expedition_game_title'),
-
-            'gameUrl' => session('expedition_game_url'),
-
-            'startedAt' => session('expedition_started_at'),
-
-            'duration' => session('expedition_duration', 300),
-
+            'gameTitle' => $expedition->game_title,
+            'gameUrl' => $expedition->game_url,
+            'startedAt' => $expedition->started_at,
+            'duration' => $expedition->duration_seconds,
         ]);
     }
 
-
-
-
-
     public function finish(
         CaptainService $captainService,
-        CaptainStateService $stateService
+        CaptainWalletService $walletService,
+        EconomyService $economyService
     ) {
-
-        if (!session('expedition_active')) {
-
-
-            return response()->json([
-
-                'success' => false,
-
-                'message' => 'Nenhuma expedição ativa.'
-
-            ]);
-        }
-
-
-
-
-        $startedAt = \Carbon\Carbon::parse(
-            session('expedition_started_at')
-        );
-
-
-        $duration = session('expedition_duration', 300);
-
-
-        $elapsed = now()->timestamp - $startedAt->timestamp;
-
-
-
-        if ($elapsed < $duration) {
-
-
-            return response()->json([
-
-                'success' => false,
-
-                'message' => 'A expedição ainda está em andamento.',
-
-                'remaining' => $duration - $elapsed
-
-            ]);
-        }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Recompensa da expedição
-            |--------------------------------------------------------------------------
-            | 35% -> 1 relíquia
-            | 45% -> 2 relíquias
-            | 20% -> 3 relíquias
-            |--------------------------------------------------------------------------
-            */
-
-        $roll = random_int(1, 100);
-
-        if ($roll <= 35) {
-
-            $relics = 1;
-        } elseif ($roll <= 80) {
-
-            $relics = 2;
-        } else {
-
-            $relics = 3;
-        }
-
-
-
         $captain = $captainService->current();
+        $expeditionId = session('expedition_id');
 
-
-
-        if (!$captain) {
-
-
+        if (!$captain || !$expeditionId) {
             return response()->json([
-
                 'success' => false,
-
-                'message' => 'Capitão não encontrado.'
-
+                'message' => 'Nenhuma expedição ativa.',
             ]);
         }
 
+        try {
+            $result = DB::transaction(function () use (
+                $captain,
+                $expeditionId,
+                $walletService,
+                $economyService
+            ) {
+                // Mantém a mesma ordem de bloqueio usada no início.
+                $wallet = $walletService->getOrCreate($captain);
 
+                $wallet = $wallet->newQuery()
+                    ->whereKey($wallet->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
+                $expedition = Expedition::query()
+                    ->where('id', $expeditionId)
+                    ->where('captain_id', $captain->id)
+                    ->lockForUpdate()
+                    ->first();
 
-        $wallet = $stateService->wallet(
-            $captain
-        );
+                if (!$expedition) {
+                    throw new RuntimeException(
+                        'Expedição não encontrada.'
+                    );
+                }
 
+                // Requisições repetidas não creditam a recompensa novamente.
+                if ($expedition->status === Expedition::STATUS_COMPLETED) {
+                    return [
+                        'success' => true,
+                        'relics' => $expedition->relics_awarded,
+                        'elapsed' => max(
+                            0,
+                            $expedition->completed_at->timestamp
+                                - $expedition->started_at->timestamp
+                        ),
+                        'duration' => $expedition->duration_seconds,
+                    ];
+                }
 
+                if ($expedition->status !== Expedition::STATUS_STARTED) {
+                    throw new RuntimeException(
+                        'Esta expedição não pode ser finalizada.'
+                    );
+                }
 
-        $wallet->increment(
-            'relics',
-            $relics
-        );
+                $elapsed = max(
+                    0,
+                    now()->timestamp - $expedition->started_at->timestamp
+                );
 
-        $wallet->increment(
-            'weekly_relics',
-            $relics
-        );
+                $duration = $expedition->duration_seconds;
 
+                if ($elapsed < $duration) {
+                    return [
+                        'success' => false,
+                        'message' => 'A expedição ainda está em andamento.',
+                        'remaining' => $duration - $elapsed,
+                    ];
+                }
 
+                $ruleSet = $expedition->economyRuleSet;
 
+                if (!$ruleSet) {
+                    throw new RuntimeException(
+                        'As regras econômicas desta expedição não foram encontradas.'
+                    );
+                }
 
-        session([
+                $reward = $economyService->drawExpeditionReward(
+                    $ruleSet
+                );
 
-            'expedition_relics' => $wallet->relics,
+                $relics = $reward['amount'];
 
+                /*
+                 * Credita as relíquias e registra a movimentação.
+                 */
+                $walletService->credit(
+                    $captain,
+                    'relics',
+                    $relics,
+                    'expedition',
+                    $expedition->id,
+                    'Recompensa da expedição concluída'
+                );
 
-            'expedition_finished' => true,
+                /*
+                 * A conclusão e o crédito são confirmados juntos.
+                 */
+                $expedition->update([
+                    'status' => Expedition::STATUS_COMPLETED,
+                    'completed_at' => now(),
+                    'relics_awarded' => $relics,
+                    'reward_roll' => $reward['roll'],
+                ]);
 
+                return [
+                    'success' => true,
+                    'relics' => $relics,
+                    'elapsed' => $elapsed,
+                    'duration' => $duration,
+                ];
+            });
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'success' => false,
+                'message' => $exception->getMessage(),
+            ]);
+        }
 
-            'expedition_active' => false,
+        if ($result['success']) {
+            session([
+                'expedition_finished' => true,
+                'expedition_active' => false,
+            ]);
+        }
 
-        ]);
-
-
-
-
-
-        return response()->json([
-
-
-            'success' => true,
-
-
-            'relics' => $relics,
-
-
-            'elapsed' => $elapsed,
-
-
-            'duration' => $duration,
-
-
-        ]);
+        return response()->json($result);
     }
 }

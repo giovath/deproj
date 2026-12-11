@@ -6,15 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('captains', function (Blueprint $table) {
 
             $table->id();
-
 
             $table->foreignId('user_id')
                 ->nullable()
@@ -22,22 +18,21 @@ return new class extends Migration
                 ->constrained()
                 ->nullOnDelete();
 
-
             $table->string('ref_code')
                 ->unique();
 
+            $table->foreignId('referred_by_captain_id')
+                ->nullable()
+                ->constrained('captains')
+                ->nullOnDelete();
 
             $table->boolean('referral_completed')
                 ->default(false);
-
 
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('captains');
