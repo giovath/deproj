@@ -478,7 +478,7 @@
         // BOTÃO FINAL
         // =========================
 
-        completeButton.addEventListener('click', () => {
+        completeButton.addEventListener('click', async () => {
 
             if (completeButton.disabled) {
                 return;
@@ -489,25 +489,42 @@
             completeButton.innerText =
                 "{{ __('messages.retornando_mapa') }}";
 
-            fetch('/mission1/complete', {
+            try {
+                const response = await fetch('/mission1/complete', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                });
 
-                method: 'POST',
-
-                credentials: 'same-origin',
-
-                headers: {
-
-                    'Content-Type': 'application/json',
-
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                if (!response.ok) {
+                    throw new Error(
+                        `Erro HTTP ${response.status}`
+                    );
                 }
 
-            }).then(() => {
+                const data = await response.json();
 
-                window.location.href =
-                    "{{ url('/') }}";
+                if (!data.success) {
+                    throw new Error('A missão não foi registrada.');
+                }
 
-            });
+                window.location.href = "{{ url('/') }}";
+
+            } catch (error) {
+                console.error('Erro ao concluir Missão 1:', error);
+
+                completeButton.disabled = false;
+
+                completeButton.innerText =
+                    'Tentar novamente';
+
+                alert(
+                    'Não foi possível registrar a conclusão da missão. Tente novamente.'
+                );
+            }
 
         });
     </script>
