@@ -560,17 +560,6 @@ Route::middleware('admin')
         )->name('redemptions.cancel');
     });
 
-Route::get('/session-diagnostic', function () {
-    session()->put('_diagnostic_test', 'ok');
-
-    return response()->json([
-        'driver' => config('session.driver'),
-        'cookie_name' => config('session.cookie'),
-        'session_started' => session()->isStarted(),
-        'session_id_exists' => session()->getId() !== '',
-    ]);
-});
-
 
 /**
  * Healthcheck
