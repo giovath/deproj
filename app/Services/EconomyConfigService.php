@@ -7,16 +7,20 @@ use InvalidArgumentException;
 class EconomyConfigService
 {
     /**
-     * Configuração inicial baseada na economia atualmente existente.
-     *
-     * Valores provisórios, não representam a calibração definitiva.
+     * Escala de probabilidade:
+     * 10.000 pontos representam 100%.
+     */
+    public const PROBABILITY_SCALE = 10000;
+
+    /**
+     * Configuração econômica inicial.
      */
     public function initial(): array
     {
         return [
             'daily_treasure' => [
                 'minimum_coins' => 100,
-                'maximum_coins' => 199,
+                'maximum_coins' => 300,
             ],
 
             'expedition' => [
@@ -28,34 +32,21 @@ class EconomyConfigService
                 'currency' => 'relics',
 
                 'distribution' => [
-                    [
-                        'amount' => 1,
-                        'chance' => 35,
-                    ],
-                    [
-                        'amount' => 2,
-                        'chance' => 45,
-                    ],
-                    [
-                        'amount' => 3,
-                        'chance' => 20,
-                    ],
+                    ['amount' => 10, 'chance' => 3000],
+                    ['amount' => 20, 'chance' => 2500],
+                    ['amount' => 30, 'chance' => 2000],
+                    ['amount' => 50, 'chance' => 1500],
+                    ['amount' => 100, 'chance' => 700],
+                    ['amount' => 200, 'chance' => 200],
+                    ['amount' => 500, 'chance' => 95],
+                    ['amount' => 1000, 'chance' => 5],
                 ],
             ],
 
             'coin_packages' => [
-                [
-                    'price_brl' => 1.00,
-                    'coins' => 100,
-                ],
-                [
-                    'price_brl' => 3.00,
-                    'coins' => 400,
-                ],
-                [
-                    'price_brl' => 5.00,
-                    'coins' => 700,
-                ],
+                ['price_brl' => 1.00, 'coins' => 100],
+                ['price_brl' => 3.00, 'coins' => 400],
+                ['price_brl' => 5.00, 'coins' => 700],
             ],
 
             'relic_reference' => [
@@ -66,8 +57,6 @@ class EconomyConfigService
 
     /**
      * Valida a estrutura e os valores da configuração econômica.
-     *
-     * Retorna a configuração validada ou lança uma exceção.
      */
     public function validate(array $config): array
     {
@@ -80,6 +69,7 @@ class EconomyConfigService
         ]);
 
         $treasure = $config['daily_treasure'];
+
         $this->requireKeys($treasure, [
             'minimum_coins',
             'maximum_coins',
@@ -100,6 +90,7 @@ class EconomyConfigService
         }
 
         $expedition = $config['expedition'];
+
         $this->requireKeys($expedition, [
             'cost',
             'duration_seconds',
@@ -117,6 +108,7 @@ class EconomyConfigService
         }
 
         $rewards = $config['rewards'];
+
         $this->requireKeys($rewards, [
             'currency',
             'distribution',
@@ -164,9 +156,13 @@ class EconomyConfigService
                 );
             }
 
-            if (!is_int($chance) || $chance <= 0 || $chance > 100) {
+            if (
+                !is_int($chance) ||
+                $chance <= 0 ||
+                $chance > self::PROBABILITY_SCALE
+            ) {
                 throw new InvalidArgumentException(
-                    'A probabilidade de cada recompensa deve estar entre 1 e 100.'
+                    'A probabilidade deve estar entre 1 e 10.000 pontos.'
                 );
             }
 
@@ -180,9 +176,9 @@ class EconomyConfigService
             $totalChance += $chance;
         }
 
-        if ($totalChance !== 100) {
+        if ($totalChance !== self::PROBABILITY_SCALE) {
             throw new InvalidArgumentException(
-                'A soma das probabilidades das recompensas deve ser exatamente 100.'
+                'A soma das probabilidades deve ser exatamente 10.000 pontos.'
             );
         }
 
@@ -227,6 +223,7 @@ class EconomyConfigService
         }
 
         $reference = $config['relic_reference'];
+
         $this->requireKeys($reference, [
             'relics_per_brl',
         ]);

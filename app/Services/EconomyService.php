@@ -13,9 +13,6 @@ class EconomyService
 
     /**
      * Retorna as regras econômicas ativas.
-     *
-     * As operações econômicas não devem funcionar
-     * sem uma configuração ativa.
      */
     public function activeRuleSet(): EconomyRuleSet
     {
@@ -37,7 +34,6 @@ class EconomyService
         EconomyRuleSet $ruleSet
     ): int {
         $config = $ruleSet->config;
-
         $treasure = $config['daily_treasure'] ?? null;
 
         if (!is_array($treasure)) {
@@ -73,7 +69,7 @@ class EconomyService
 
         if (!is_int($cost) || $cost <= 0) {
             throw new RuntimeException(
-                'Custo da expedição inválido.'
+                'Custo de expedição inválido.'
             );
         }
 
@@ -90,7 +86,7 @@ class EconomyService
 
         if (!is_int($duration) || $duration <= 0) {
             throw new RuntimeException(
-                'Duração da expedição inválida.'
+                'Duração de expedição inválida.'
             );
         }
 
@@ -100,8 +96,8 @@ class EconomyService
     /**
      * Sorteia a recompensa de uma expedição.
      *
-     * Utiliza a versão das regras vinculada à expedição,
-     * e não necessariamente a versão atualmente ativa.
+     * Utiliza a versão das regras vinculada à expedição.
+     * A escala de probabilidade é de 10.000 pontos.
      *
      * @return array{amount: int, roll: int}
      */
@@ -117,6 +113,7 @@ class EconomyService
         }
 
         $totalChance = 0;
+        $amounts = [];
 
         foreach ($distribution as $reward) {
             if (!is_array($reward)) {
@@ -134,23 +131,36 @@ class EconomyService
                 $amount > 1000 ||
                 !is_int($chance) ||
                 $chance <= 0 ||
-                $chance > 100
+                $chance > EconomyConfigService::PROBABILITY_SCALE
             ) {
                 throw new RuntimeException(
                     'Uma recompensa possui parâmetros inválidos.'
                 );
             }
 
+            if (in_array($amount, $amounts, true)) {
+                throw new RuntimeException(
+                    'Existem quantidades de recompensa duplicadas.'
+                );
+            }
+
+            $amounts[] = $amount;
             $totalChance += $chance;
         }
 
-        if ($totalChance !== 100) {
+        if (
+            $totalChance !== EconomyConfigService::PROBABILITY_SCALE
+        ) {
             throw new RuntimeException(
-                'A distribuição de recompensas deve totalizar 100%.'
+                'A distribuição deve totalizar 10.000 pontos.'
             );
         }
 
-        $roll = random_int(1, 100);
+        $roll = random_int(
+            1,
+            EconomyConfigService::PROBABILITY_SCALE
+        );
+
         $cumulativeChance = 0;
 
         foreach ($distribution as $reward) {
