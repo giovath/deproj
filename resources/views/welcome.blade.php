@@ -419,8 +419,7 @@
         </a>
 
         <div id="mapGuide" class="map-guide">
-            <button type="button" class="map-guide-close"
-                aria-label="Fechar">x</button>
+            <button type="button" class="map-guide-close" aria-label="Fechar">x</button>
 
             <div class="map-guide-icon">🗺️</div>
 
@@ -524,7 +523,11 @@
 
             mission2.classList.remove('locked');
             mission2.classList.remove('locked-disabled');
-            mission2.classList.add('pulse');
+            if (mission2Completed) {
+                mission2.classList.remove('pulse');
+            } else {
+                mission2.classList.add('pulse');
+            }
 
             document.querySelectorAll('#x2 .treasure-x').forEach(line => {
                 line.classList.remove('x-locked');

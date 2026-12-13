@@ -248,6 +248,21 @@
             🎮 Catálogo de Jogos
         </h1>
 
+        <div style="margin-bottom: 20px; text-align: left;">
+            <a href="/porto"
+                style="
+        display: inline-block;
+        padding: 10px 16px;
+        background: #2757b8;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+    ">
+                ← Voltar ao Porto
+            </a>
+        </div>
+
 
 
         <div class="top-panel">

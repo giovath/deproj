@@ -292,6 +292,26 @@
             transform: none;
         }
 
+        .product-card .external-product-link {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px 8px;
+            border: 1px solid rgba(212, 170, 74, .45);
+            border-radius: 8px;
+            background: rgba(212, 170, 74, .10);
+            color: #f0c36a;
+            text-align: center;
+            text-decoration: none;
+            font-size: .85rem;
+            font-weight: bold;
+            transition: background .2s ease;
+        }
+
+        .product-card .external-product-link:hover {
+            background: rgba(212, 170, 74, .22);
+        }
+
         .empty-catalog {
             text-align: center;
             padding: 25px 10px;
@@ -707,6 +727,13 @@
                                 </div>
 
                             </div>
+
+                            @if ($product->external_product_url)
+                                <a href="{{ $product->external_product_url }}" target="_blank"
+                                    rel="noopener noreferrer" class="external-product-link">
+                                    🛍️ Ver produto na loja
+                                </a>
+                            @endif
 
                             @if ($product->stock !== null && $product->stock <= 0)
                                 <button type="button" disabled>

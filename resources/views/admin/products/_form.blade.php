@@ -22,6 +22,15 @@
         placeholder="https://...">
 </div>
 
+<div class="field">
+    <label for="external_product_url">Link externo do produto (opcional)</label>
+    <input id="external_product_url" type="url" name="external_product_url"
+        value="{{ old('external_product_url', $product?->external_product_url) }}" placeholder="https://...">
+    <small>
+        Link para TikTok Shop, loja parceira ou outra página externa de compra.
+    </small>
+</div>
+
 <h2>Custos do produto</h2>
 
 <p class="hint">

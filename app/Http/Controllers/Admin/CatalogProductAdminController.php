@@ -90,6 +90,11 @@ class CatalogProductAdminController extends Controller
                 'url',
                 'max:2000',
             ],
+            'external_product_url' => [
+                'nullable',
+                'url',
+                'max:2000',
+            ],
             'acquisition_cost' => [
                 'required',
                 'regex:/^\d{1,8}([,.]\d{1,2})?$/',
