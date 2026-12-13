@@ -1,7 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
+    @include('partials.favicon')
     <meta charset="UTF-8">
     <title>User Data Deletion – Click Premio</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

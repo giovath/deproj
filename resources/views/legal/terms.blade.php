@@ -1,7 +1,8 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <title>Termos de Uso – {{ config('app.name') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
