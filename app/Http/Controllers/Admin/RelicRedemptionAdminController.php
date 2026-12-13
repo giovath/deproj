@@ -114,6 +114,35 @@ class RelicRedemptionAdminController extends Controller
     }
 
     /**
+     * Registra o pagamento de uma solicitação PIX.
+     */
+    public function completePix(
+        Request $request,
+        int $id,
+        RelicRedemptionService $service
+    ) {
+        $validated = $request->validate([
+            'pix_transaction_id' => [
+                'required',
+                'string',
+                'max:120',
+            ],
+        ]);
+
+        try {
+            $service->completePix(
+                $id,
+                $validated['pix_transaction_id']
+            );
+
+            return redirect()
+                ->route('admin.redemptions.show', $id)
+                ->with('success', 'Pagamento PIX registrado e resgate concluído.');
+        } catch (RuntimeException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+    }
+    /**
      * Cancela uma solicitação e devolve as relíquias.
      */
     public function cancel(

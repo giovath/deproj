@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -743,10 +743,11 @@
                             @elseif (Auth::check())
                                 <button type="button"
                                     onclick="openRedemptionModal(
-                                        {{ $product->id }},
-                                        @js($product->name),
-                                        {{ $product->relic_price }}
-                                    )">
+                                            {{ $product->id }},
+                                            @js($product->name),
+                                            {{ $product->relic_price }},
+                                            @js($product->delivery_type)
+                                        )">
                                     Resgatar produto
                                 </button>
                             @else
@@ -980,125 +981,115 @@
 
                         </div>
 
-                        <div class="form-group">
 
-                            <label for="country_code">
-                                País *
-                            </label>
 
-                            <select id="country_code" name="country_code" required>
-
-                                <option value="BR" @selected(old('country_code', 'BR') === 'BR')>
-                                    Brasil
-                                </option>
-
-                                <option value="US" @selected(old('country_code') === 'US')>
-                                    Estados Unidos
-                                </option>
-
-                                <option value="PT" @selected(old('country_code') === 'PT')>
-                                    Portugal
-                                </option>
-
-                                <option value="CA" @selected(old('country_code') === 'CA')>
-                                    Canadá
-                                </option>
-
-                                <option value="GB" @selected(old('country_code') === 'GB')>
-                                    Reino Unido
-                                </option>
-
-                                <option value="AU" @selected(old('country_code') === 'AU')>
-                                    Austrália
-                                </option>
-
-                            </select>
-
-                        </div>
-
-                        <div class="form-row">
+                        <div id="pixFields" hidden>
 
                             <div class="form-group">
+                                <label for="pix_key_type">Tipo da chave PIX *</label>
 
-                                <label for="postal_code">
-                                    CEP / Código postal
-                                </label>
-
-                                <input type="text" id="postal_code" name="postal_code" maxlength="30"
-                                    value="{{ old('postal_code') }}">
-
+                                <select id="pix_key_type" name="pix_key_type" disabled>
+                                    <option value="">Selecione</option>
+                                    <option value="cpf" @selected(old('pix_key_type') === 'cpf')>CPF</option>
+                                    <option value="cnpj" @selected(old('pix_key_type') === 'cnpj')>CNPJ</option>
+                                    <option value="email" @selected(old('pix_key_type') === 'email')>E-mail</option>
+                                    <option value="phone" @selected(old('pix_key_type') === 'phone')>Telefone</option>
+                                    <option value="random" @selected(old('pix_key_type') === 'random')>Chave aleatória</option>
+                                </select>
                             </div>
 
                             <div class="form-group">
+                                <label for="pix_key">Chave PIX *</label>
 
-                                <label for="region">
-                                    Estado / Região
+                                <input type="text" id="pix_key" name="pix_key" maxlength="255"
+                                    value="{{ old('pix_key') }}" disabled autocomplete="off"
+                                    placeholder="Informe sua chave PIX">
+                            </div>
+
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="pix_key_ownership" name="pix_key_ownership" value="1"
+                                        @checked(old('pix_key_ownership')) disabled>
+                                    Confirmo que esta chave PIX pertence a mim.
                                 </label>
+                            </div>
 
-                                <input type="text" id="region" name="region" maxlength="100"
-                                    value="{{ old('region') }}">
-
+                            <div class="form-note">
+                                O pagamento será realizado manualmente após a aprovação do resgate.
+                                Confira sua chave antes de confirmar.
                             </div>
 
                         </div>
 
-                        <div class="form-group">
+                        <div id="physicalDeliveryFields">
 
-                            <label for="city">
-                                Cidade *
-                            </label>
+                            <div class="form-group">
+                                <label for="country_code">País *</label>
 
-                            <input type="text" id="city" name="city" maxlength="120" required
-                                value="{{ old('city') }}">
+                                <select id="country_code" name="country_code" required>
+                                    <option value="BR" @selected(old('country_code', 'BR') === 'BR')>Brasil</option>
+                                    <option value="US" @selected(old('country_code') === 'US')>Estados Unidos</option>
+                                    <option value="PT" @selected(old('country_code') === 'PT')>Portugal</option>
+                                    <option value="CA" @selected(old('country_code') === 'CA')>Canadá</option>
+                                    <option value="GB" @selected(old('country_code') === 'GB')>Reino Unido</option>
+                                    <option value="AU" @selected(old('country_code') === 'AU')>Austrália</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+
+                                <div class="form-group">
+                                    <label for="postal_code">CEP / Código postal</label>
+
+                                    <input type="text" id="postal_code" name="postal_code" maxlength="30"
+                                        value="{{ old('postal_code') }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="region">Estado / Região</label>
+
+                                    <input type="text" id="region" name="region" maxlength="100"
+                                        value="{{ old('region') }}">
+                                </div>
+
+                            </div>
+
+                            <div class="form-group">
+                                <label for="city">Cidade *</label>
+
+                                <input type="text" id="city" name="city" maxlength="120" required
+                                    value="{{ old('city') }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="locality">Bairro / Localidade</label>
+
+                                <input type="text" id="locality" name="locality" maxlength="120"
+                                    value="{{ old('locality') }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address_line1">Endereço completo *</label>
+
+                                <input type="text" id="address_line1" name="address_line1" maxlength="255" required
+                                    value="{{ old('address_line1') }}" placeholder="Rua, número e referência">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address_line2">Complemento</label>
+
+                                <input type="text" id="address_line2" name="address_line2" maxlength="255"
+                                    value="{{ old('address_line2') }}" placeholder="Apartamento, bloco, etc.">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="delivery_instructions">Instruções adicionais de entrega</label>
+
+                                <textarea id="delivery_instructions" name="delivery_instructions" maxlength="2000">{{ old('delivery_instructions') }}</textarea>
+                            </div>
 
                         </div>
 
-                        <div class="form-group">
-
-                            <label for="locality">
-                                Bairro / Localidade
-                            </label>
-
-                            <input type="text" id="locality" name="locality" maxlength="120"
-                                value="{{ old('locality') }}">
-
-                        </div>
-
-                        <div class="form-group">
-
-                            <label for="address_line1">
-                                Endereço completo *
-                            </label>
-
-                            <input type="text" id="address_line1" name="address_line1" maxlength="255" required
-                                value="{{ old('address_line1') }}" placeholder="Rua, número e referência">
-
-                        </div>
-
-                        <div class="form-group">
-
-                            <label for="address_line2">
-                                Complemento
-                            </label>
-
-                            <input type="text" id="address_line2" name="address_line2" maxlength="255"
-                                value="{{ old('address_line2') }}" placeholder="Apartamento, bloco, etc.">
-
-                        </div>
-
-                        <div class="form-group">
-
-                            <label for="delivery_instructions">
-                                Instruções adicionais de entrega
-                            </label>
-
-                            <textarea id="delivery_instructions" name="delivery_instructions" maxlength="2000">{{ old('delivery_instructions') }}</textarea>
-
-                        </div>
-
-                        <div class="form-note">
-                            Seus dados serão utilizados para organizar o contato e a entrega da recompensa.
-                        </div>
 
                         <button type="submit" class="form-submit">
                             Confirmar solicitação
@@ -1131,17 +1122,41 @@
                 }
             }
 
-            function openRedemptionModal(productId, productName, relicPrice) {
+            function openRedemptionModal(productId, productName, relicPrice, deliveryType) {
                 const modal = document.getElementById('redemptionModal');
 
                 if (!modal) {
                     return;
                 }
 
+                const isPix = deliveryType === 'pix';
+
+                const pixFields = document.getElementById('pixFields');
+                const physicalFields = document.getElementById('physicalDeliveryFields');
+
                 document.getElementById('redemptionProductId').value = productId;
 
                 document.getElementById('selectedProduct').textContent =
                     productName + ' — ' + relicPrice + ' relíquias';
+
+                pixFields.hidden = !isPix;
+                physicalFields.hidden = isPix;
+
+                pixFields.querySelectorAll('input, select, textarea').forEach((field) => {
+                    field.disabled = !isPix;
+
+                    if (
+                        field.id === 'pix_key_type' ||
+                        field.id === 'pix_key' ||
+                        field.id === 'pix_key_ownership'
+                    ) {
+                        field.required = isPix;
+                    }
+                });
+
+                physicalFields.querySelectorAll('input, select, textarea').forEach((field) => {
+                    field.disabled = isPix;
+                });
 
                 if (window.crypto && typeof window.crypto.randomUUID === 'function') {
                     document.getElementById('idempotencyKey').value =
@@ -1161,11 +1176,44 @@
                 }
             }
 
-            @if ($errors->any() && Auth::check() && old('product_id'))
-                document.getElementById('redemptionModal').style.display = 'flex';
 
-                document.getElementById('selectedProduct').textContent =
-                    'Revise os dados da solicitação e tente novamente.';
+            @if ($errors->any() && Auth::check() && old('product_id'))
+                @php
+                    $previousProduct = $products->firstWhere('id', (int) old('product_id'));
+                @endphp
+
+                @if ($previousProduct)
+                    const isPix = @json($previousProduct->delivery_type === 'pix');
+
+                    const modal = document.getElementById('redemptionModal');
+                    const pixFields = document.getElementById('pixFields');
+                    const physicalFields = document.getElementById('physicalDeliveryFields');
+
+                    pixFields.hidden = !isPix;
+                    physicalFields.hidden = isPix;
+
+                    pixFields.querySelectorAll('input, select, textarea').forEach((field) => {
+                        field.disabled = !isPix;
+
+                        if (
+                            field.id === 'pix_key_type' ||
+                            field.id === 'pix_key' ||
+                            field.id === 'pix_key_ownership'
+                        ) {
+                            field.required = isPix;
+                        }
+                    });
+
+                    physicalFields.querySelectorAll('input, select, textarea').forEach((field) => {
+                        field.disabled = isPix;
+                    });
+
+                    document.getElementById('selectedProduct').textContent =
+                        @json($previousProduct->name) + ' — ' +
+                        @json($previousProduct->relic_price) + ' relíquias';
+
+                    modal.style.display = 'flex';
+                @endif
             @endif
         </script>
 

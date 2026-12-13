@@ -31,6 +31,23 @@
     </small>
 </div>
 
+
+<div class="field">
+    <label for="delivery_type">Modalidade de entrega *</label>
+    <select id="delivery_type" name="delivery_type" required>
+        <option value="physical" @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'physical')>
+            Entrega física
+        </option>
+        <option value="pix" @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'pix')>
+            PIX (ClickCard)
+        </option>
+    </select>
+    <small>
+        Produtos físicos exigem endereço de entrega. Produtos PIX exigem uma chave PIX do destinatário.
+    </small>
+</div>
+
+
 <h2>Custos do produto</h2>
 
 <p class="hint">

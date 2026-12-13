@@ -20,6 +20,7 @@ class RelicRedemption extends Model
         'relics_spent',
         'status',
         'idempotency_key',
+        'delivery_type',
 
         'recipient_name',
         'recipient_phone',
@@ -35,15 +36,26 @@ class RelicRedemption extends Model
         'address_line2',
         'delivery_instructions',
 
+        'pix_key_type',
+        'pix_key',
+        'pix_paid_at',
+        'pix_transaction_id',
+
         'shipping_carrier',
         'tracking_code',
         'tracking_url',
+    ];
+
+    protected $hidden = [
+        'pix_key',
     ];
 
     protected function casts(): array
     {
         return [
             'relics_spent' => 'integer',
+            'pix_key' => 'encrypted',
+            'pix_paid_at' => 'datetime',
         ];
     }
 

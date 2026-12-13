@@ -557,6 +557,11 @@ Route::middleware('admin')
         )->name('redemptions.complete');
 
         Route::post(
+            '/resgates/{id}/pix/pagar',
+            [RelicRedemptionAdminController::class, 'completePix']
+        )->name('redemptions.complete-pix');
+
+        Route::post(
             '/resgates/{id}/cancelar',
             [RelicRedemptionAdminController::class, 'cancel']
         )->name('redemptions.cancel');

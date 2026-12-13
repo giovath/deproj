@@ -12,6 +12,7 @@ class CatalogProduct extends Model
         'description',
         'image_url',
         'external_product_url',
+        'delivery_type',
         'acquisition_cost',
         'shipping_cost',
         'additional_cost',

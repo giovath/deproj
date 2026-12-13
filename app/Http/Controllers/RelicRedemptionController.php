@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CatalogProduct;
 use App\Services\CaptainService;
 use App\Services\RelicRedemptionService;
 use Illuminate\Http\Request;
@@ -27,7 +28,11 @@ class RelicRedemptionController extends Controller
                 'integer',
                 'min:1',
             ],
+        ]);
 
+        $product = CatalogProduct::findOrFail((int) $validated['product_id']);
+
+        $rules = [
             'idempotency_key' => [
                 'required',
                 'uuid',
@@ -58,55 +63,86 @@ class RelicRedemptionController extends Controller
                 'string',
                 'in:whatsapp,phone,email',
             ],
+        ];
 
-            'country_code' => [
-                'required',
-                'string',
-                'regex:/^[A-Za-z]{2}$/',
-            ],
+        if ($product->delivery_type === 'pix') {
+            $rules = array_merge($rules, [
+                'pix_key_type' => [
+                    'required',
+                    'string',
+                    'in:cpf,cnpj,email,phone,random',
+                ],
 
-            'postal_code' => [
-                'nullable',
-                'string',
-                'max:30',
-            ],
+                'pix_key' => [
+                    'required',
+                    'string',
+                    'max:255',
+                ],
 
-            'region' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
+                'pix_key_ownership' => [
+                    'accepted',
+                ],
+            ]);
+        } else {
+            $rules = array_merge($rules, [
+                'country_code' => [
+                    'required',
+                    'string',
+                    'regex:/^[A-Za-z]{2}$/',
+                ],
 
-            'city' => [
-                'required',
-                'string',
-                'max:120',
-            ],
+                'postal_code' => [
+                    'nullable',
+                    'string',
+                    'max:30',
+                ],
 
-            'locality' => [
-                'nullable',
-                'string',
-                'max:120',
-            ],
+                'region' => [
+                    'nullable',
+                    'string',
+                    'max:100',
+                ],
 
-            'address_line1' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+                'city' => [
+                    'required',
+                    'string',
+                    'max:120',
+                ],
 
-            'address_line2' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
+                'locality' => [
+                    'nullable',
+                    'string',
+                    'max:120',
+                ],
 
-            'delivery_instructions' => [
-                'nullable',
-                'string',
-                'max:2000',
-            ],
-        ]);
+                'address_line1' => [
+                    'required',
+                    'string',
+                    'max:255',
+                ],
+
+                'address_line2' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                ],
+
+                'delivery_instructions' => [
+                    'nullable',
+                    'string',
+                    'max:2000',
+                ],
+            ]);
+        }
+
+        $validated = array_merge(
+            $validated,
+            $request->validate($rules)
+        );
+
+        if (isset($validated['pix_key'])) {
+            $validated['pix_key'] = trim($validated['pix_key']);
+        }
 
         $captain = $captainService->getOrCreate();
 

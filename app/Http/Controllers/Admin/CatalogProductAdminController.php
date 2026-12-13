@@ -81,6 +81,11 @@ class CatalogProductAdminController extends Controller
                 'string',
                 'max:255',
             ],
+            'delivery_type' => [
+                'required',
+                'string',
+                'in:physical,pix',
+            ],
             'description' => [
                 'nullable',
                 'string',
