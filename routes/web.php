@@ -31,6 +31,8 @@ use App\Http\Controllers\RelicRedemptionController;
 
 use App\Http\Controllers\Admin\RelicRedemptionAdminController;
 
+use App\Http\Controllers\Admin\CatalogProductAdminController;
+
 Route::get('/', function (
     CaptainService $captainService,
     TreasureProgressService $progressService
@@ -558,6 +560,25 @@ Route::middleware('admin')
             '/resgates/{id}/cancelar',
             [RelicRedemptionAdminController::class, 'cancel']
         )->name('redemptions.cancel');
+
+        // Gerenciamento de produtos
+        Route::get('/produtos', [CatalogProductAdminController::class, 'index'])
+            ->name('products.index');
+
+        Route::get('/produtos/criar', [CatalogProductAdminController::class, 'create'])
+            ->name('products.create');
+
+        Route::post('/produtos', [CatalogProductAdminController::class, 'store'])
+            ->name('products.store');
+
+        Route::get('/produtos/{id}/editar', [CatalogProductAdminController::class, 'edit'])
+            ->name('products.edit');
+
+        Route::put('/produtos/{id}', [CatalogProductAdminController::class, 'update'])
+            ->name('products.update');
+
+        Route::patch('/produtos/{id}/status', [CatalogProductAdminController::class, 'toggleStatus'])
+            ->name('products.toggle-status');
     });
 
 
