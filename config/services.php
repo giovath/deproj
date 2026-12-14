@@ -47,4 +47,7 @@ return [
         'sid' => env('GAMEPIX_SID'),
         'pagination' => env('GAMEPIX_PAGINATION', 48),
     ],
+    'monetag' => [
+        'postback_secret' => env('MONETAG_POSTBACK_SECRET'),
+    ],
 ];

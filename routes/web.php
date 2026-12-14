@@ -582,6 +582,20 @@ Route::middleware('admin')
             ->name('products.toggle-status');
     });
 
+Route::middleware('auth')->post(
+    '/monetag/start',
+    [\App\Http\Controllers\MonetagAdController::class, 'start']
+)->name('monetag.start');
+
+Route::get(
+    '/monetag/postback',
+    [\App\Http\Controllers\MonetagAdController::class, 'postback']
+)->name('monetag.postback');
+
+Route::middleware('auth')->get(
+    '/monetag/status/{ymid}',
+    [\App\Http\Controllers\MonetagAdController::class, 'status']
+)->name('monetag.status');
 
 /**
  * Healthcheck

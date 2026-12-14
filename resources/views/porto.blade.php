@@ -9,6 +9,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="//libtl.com/sdk.js" data-zone="9543211" data-sdk="show_9543211"></script>
 
     @include('partials.analytics')
 
@@ -669,6 +670,28 @@
 
         @endguest
 
+        <!-- MONETAG REWARDED ADS -->
+
+        @auth
+            @if (auth()->user()->provider('telegram'))
+                <div class="section">
+
+                    <h2>📺 Ganhe moedas assistindo a anúncios</h2>
+
+                    <p>
+                        Assista a um anúncio e receba 100 moedas na sua carteira.
+                    </p>
+
+                    <button type="button" id="monetag-watch-button" class="explore-button">
+                        ▶️ Assistir anúncio
+                    </button>
+
+                    <div id="monetag-status" class="small" role="status" aria-live="polite" style="margin-top:12px"></div>
+
+                </div>
+            @endif
+        @endauth
+
         <!-- CATÁLOGO -->
 
         <div class="section">
@@ -1272,6 +1295,126 @@
                 });
             </script>
         @endguest
+
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const button = document.getElementById('monetag-watch-button');
+                const status = document.getElementById('monetag-status');
+
+                if (!button || !status) {
+                    return;
+                }
+
+                const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+                button.addEventListener('click', async function() {
+                    const telegram = window.Telegram?.WebApp;
+
+                    if (!telegram || !telegram.initData) {
+                        status.textContent = 'Abra o ClickPremio pelo Telegram para assistir aos anúncios.';
+                        return;
+                    }
+
+                    if (typeof window.show_9543211 !== 'function') {
+                        status.textContent =
+                            'O anúncio ainda está carregando. Tente novamente em instantes.';
+                        return;
+                    }
+
+                    button.disabled = true;
+                    status.textContent = 'Preparando anúncio...';
+
+                    try {
+                        const response = await fetch('/monetag/start', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document
+                                    .querySelector('meta[name="csrf-token"]')
+                                    .getAttribute('content')
+                            }
+                        });
+
+                        const event = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(event.message || 'Não foi possível iniciar o anúncio.');
+                        }
+
+                        status.textContent = 'Carregando anúncio...';
+
+                        await window.show_9543211({
+                            ymid: event.ymid,
+                            requestVar: 'monetag'
+                        });
+
+                        status.textContent = 'Anúncio encerrado. Aguardando confirmação da recompensa...';
+
+                        for (let attempt = 0; attempt < 30; attempt++) {
+                            await wait(2000);
+
+                            const statusResponse = await fetch(
+                                '/monetag/status/' + encodeURIComponent(event.ymid), {
+                                    credentials: 'same-origin',
+                                    headers: {
+                                        'Accept': 'application/json'
+                                    }
+                                }
+                            );
+
+                            if (!statusResponse.ok) {
+                                throw new Error('Não foi possível consultar a recompensa.');
+                            }
+
+                            const result = await statusResponse.json();
+
+                            if (result.status === 'rewarded') {
+                                status.textContent = '🎉 100 moedas creditadas na sua carteira!';
+                                await wait(1500);
+                                window.location.reload();
+                                return;
+                            }
+
+                            if (result.status === 'non_valued') {
+                                status.textContent = 'Este anúncio não gerou uma recompensa válida.';
+                                return;
+                            }
+
+                            if (result.status === 'expired') {
+                                status.textContent = 'O prazo para confirmação deste anúncio expirou.';
+                                return;
+                            }
+                        }
+
+                        status.textContent =
+                            'A confirmação ainda está pendente. Seu saldo será atualizado quando o servidor receber o postback.';
+
+                    } catch (error) {
+                        console.error('Monetag:', error);
+                        status.textContent =
+                            'Não foi possível concluir ou confirmar o anúncio. Tente novamente mais tarde.';
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+            });
+        </script>
+
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const telegram = window.Telegram?.WebApp;
+
+                if (!telegram || !telegram.initData) {
+                    return;
+                }
+
+                telegram.ready();
+                telegram.expand();
+            });
+        </script>
 
 
     </body>
