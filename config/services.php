@@ -33,6 +33,10 @@ return [
         ))),
     ],
 
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+    ],
+
     'gamezop' => [
         'token' => env('GAMEZOP_API_TOKEN'),
         'lang' => env('GAMEZOP_LANG', 'pt'),

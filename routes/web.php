@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\TikTokAuthController;
+use App\Http\Controllers\Auth\TelegramAuthController;
 use App\Models\Captain;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -117,6 +118,10 @@ Route::get('/ilha-da-fortuna', function (
     return view('ilha-da-fortuna', compact('wallet'));
 });
 
+Route::post('/auth/telegram', [
+    TelegramAuthController::class,
+    'authenticate'
+])->name('auth.telegram');
 
 
 Route::get('/navio', function (

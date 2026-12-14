@@ -6,6 +6,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
     @include('partials.analytics')
 
     <title>Porto do Tesouro</title>
@@ -1216,6 +1220,59 @@
                 @endif
             @endif
         </script>
+
+
+        @guest
+            <script>
+                document.addEventListener('DOMContentLoaded', async function() {
+                    const telegram = window.Telegram?.WebApp;
+
+                    if (!telegram || !telegram.initData) {
+                        return;
+                    }
+
+                    telegram.ready();
+                    telegram.expand();
+
+                    try {
+                        const response = await fetch('/auth/telegram', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document
+                                    .querySelector('meta[name="csrf-token"]')
+                                    .getAttribute('content')
+                            },
+                            body: JSON.stringify({
+                                initData: telegram.initData
+                            })
+                        });
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(
+                                result.message || 'Não foi possível autenticar pelo Telegram.'
+                            );
+                        }
+
+                        if (result.success && result.redirect) {
+                            window.location.replace(result.redirect);
+                            return;
+                        }
+
+                        throw new Error('Resposta inesperada do servidor.');
+
+                    } catch (error) {
+                        console.error('Telegram Auth:', error);
+                        alert('Não foi possível entrar pelo Telegram. Tente novamente.');
+                    }
+                });
+            </script>
+        @endguest
+
 
     </body>
 
