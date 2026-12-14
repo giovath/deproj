@@ -15,7 +15,6 @@ class MonetagRewardService
         private CaptainWalletService $walletService
     ) {}
 
-
     public function processPostback(array $payload): bool
     {
         $ymid = trim((string) ($payload['ymid'] ?? ''));
@@ -42,6 +41,15 @@ class MonetagRewardService
             }
 
             if ($event->credited_at !== null) {
+                return false;
+            }
+
+            if (
+                (int) $event->zone_id !== self::ZONE_ID
+                || !isset($payload['zone_id'])
+                || !is_numeric($payload['zone_id'])
+                || (int) $payload['zone_id'] !== self::ZONE_ID
+            ) {
                 return false;
             }
 
@@ -90,12 +98,7 @@ class MonetagRewardService
                 return false;
             }
 
-            if (
-                $rewardEventType !== 'valued'
-                || !isset($payload['zone_id'])
-                || !is_numeric($payload['zone_id'])
-                || (int) $payload['zone_id'] !== self::ZONE_ID
-            ) {
+            if ($rewardEventType !== 'valued') {
                 $event->save();
 
                 return false;

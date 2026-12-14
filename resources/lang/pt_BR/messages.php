@@ -73,7 +73,7 @@ return [
 
     'anonymous_captain' => 'Capitão Anônimo',
 
-    'voltar_mapa' => 'Voltar ao Mapa',
+    'voltar_mapa' => 'Ir ao Mapa',
 
 
     'mapa_tesouro' => 'Mapa do Tesouro',

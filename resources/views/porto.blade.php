@@ -489,6 +489,22 @@
             margin: 12px 0;
         }
 
+        .redemption-history {
+            margin-top: 12px;
+        }
+
+        .redemption-history summary {
+            cursor: pointer;
+            color: #f0c36a;
+            font-size: 14px;
+            padding: 10px 0;
+            user-select: none;
+        }
+
+        .redemption-history[open] summary {
+            margin-bottom: 10px;
+        }
+
         @media (max-width: 420px) {
             body {
                 padding: 10px;
@@ -506,6 +522,8 @@
             .product-placeholder {
                 height: 180px;
             }
+
+
         }
     </style>
 </head>
@@ -798,9 +816,17 @@
 
             <div class="section">
 
+
                 <h2>📦 Meus Resgates</h2>
 
-                @forelse ($redemptions as $redemption)
+                @forelse ($redemptions as $index => $redemption)
+                    @if ($loop->iteration === 2)
+                        <details class="redemption-history">
+                            <summary>
+                                Ver histórico ({{ $redemptions->count() - 1 }} anterior(es))
+                            </summary>
+                    @endif
+
                     <div class="redemption-item">
 
                         <div class="redemption-title">
@@ -873,6 +899,10 @@
 
                     </div>
 
+                    @if ($loop->last && $loop->count > 1)
+                        </details>
+                    @endif
+
                     @empty
 
                         <p class="small">
@@ -880,6 +910,7 @@
                             Suas futuras solicitações aparecerão aqui.
                         </p>
                     @endforelse
+
 
                 </div>
 
@@ -1378,8 +1409,9 @@
                             }
 
                             if (result.status === 'non_valued') {
-                                status.textContent = 'Este anúncio não gerou uma recompensa válida.';
-                                return;
+                                status.textContent =
+                                    'Aguardando confirmação final do anúncio...';
+                                continue;
                             }
 
                             if (result.status === 'expired') {

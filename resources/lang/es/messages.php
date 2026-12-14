@@ -80,7 +80,7 @@ return [
     'Capitán Anónimo',
 
     'voltar_mapa' =>
-    'Volver al mapa',
+    'Ir al mapa',
 
 
     'mapa_tesouro' =>
