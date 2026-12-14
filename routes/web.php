@@ -33,31 +33,7 @@ use App\Http\Controllers\Admin\RelicRedemptionAdminController;
 
 use App\Http\Controllers\Admin\CatalogProductAdminController;
 
-Route::get('/', function (
-    CaptainService $captainService,
-    TreasureProgressService $progressService
-) {
-
-    $captain = $captainService->getOrCreate();
-
-    $progress = $progressService->getOrCreate($captain);
-
-    return view('welcome', [
-
-        'mission1Completed' =>
-        $progress->mission1_completed,
-
-        'mission2Completed' =>
-        $progress->mission2_completed,
-
-        'treasureAvailable' =>
-        $progress->treasure_available,
-
-        'treasureCollected' =>
-        $progress->treasure_collected,
-
-    ]);
-})->name('home');
+Route::redirect('/', '/porto')->name('home');
 
 
 Route::get('/como-funciona', function () {
