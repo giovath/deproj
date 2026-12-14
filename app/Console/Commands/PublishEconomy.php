@@ -10,31 +10,39 @@ class PublishEconomy extends Command
 {
     protected $signature = 'economy:publish';
 
-    protected $description = 'Publica a configuração econômica inicial ou uma nova versão quando houver alterações';
+    protected $description = 'Publica uma nova versão da configuração econômica';
 
     public function handle(
         EconomyConfigService $configService,
         EconomyRuleSetService $ruleSetService
     ): int {
-        $config = $configService->validate(
+        $initialConfig = $configService->validate(
             $configService->initial()
         );
 
         $active = $ruleSetService->active();
-
-        if ($active && $active->config === $config) {
-            $this->info(
-                "A configuração econômica versão {$active->version} já está atualizada."
-            );
-
-            return Command::SUCCESS;
-        }
 
         if (!$active) {
             $ruleSet = $ruleSetService->ensureInitialActive();
 
             $this->info(
                 "Configuração econômica inicial criada: versão {$ruleSet->version}."
+            );
+
+            return Command::SUCCESS;
+        }
+
+        // Preserva a configuração ativa e altera somente a distribuição.
+        $config = $active->config;
+
+        $config['rewards']['distribution'] =
+            $initialConfig['rewards']['distribution'];
+
+        $config = $configService->validate($config);
+
+        if ($active->config === $config) {
+            $this->info(
+                "A configuração econômica versão {$active->version} já está atualizada."
             );
 
             return Command::SUCCESS;

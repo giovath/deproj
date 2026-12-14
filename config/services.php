@@ -45,7 +45,7 @@ return [
     'gamepix' => [
         'feed' => env('GAMEPIX_FEED'),
         'sid' => env('GAMEPIX_SID'),
-        'pagination' => env('GAMEPIX_PAGINATION', 48),
+        'pagination' => env('GAMEPIX_PAGINATION', 96),
     ],
     'monetag' => [
         'postback_secret' => env('MONETAG_POSTBACK_SECRET'),
