@@ -35,6 +35,21 @@ use App\Http\Controllers\Admin\CatalogProductAdminController;
 
 Route::redirect('/', '/porto')->name('home');
 
+Route::get('/mapa', function (
+    CaptainService $captainService,
+    TreasureProgressService $progressService
+) {
+    $captain = $captainService->getOrCreate();
+
+    $progress = $progressService->getOrCreate($captain);
+
+    return view('welcome', [
+        'mission1Completed' => $progress->mission1_completed,
+        'mission2Completed' => $progress->mission2_completed,
+        'treasureAvailable' => $progress->treasure_available,
+        'treasureCollected' => $progress->treasure_collected,
+    ]);
+})->name('mapa');
 
 Route::get('/como-funciona', function () {
     return view('como-funciona');
@@ -113,7 +128,7 @@ Route::get('/navio', function (
     $progress = $progressService->getOrCreate($captain);
 
     if (!$progress->mission1_completed) {
-        return redirect('/');
+        return redirect('/mapa');
     }
 
     return view('navio', [

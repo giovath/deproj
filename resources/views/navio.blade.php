@@ -431,7 +431,7 @@
                     return;
                 }
 
-                window.location.href = '/';
+                window.location.href = '/mapa';
 
             } catch (error) {
 

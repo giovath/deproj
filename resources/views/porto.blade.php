@@ -509,7 +509,7 @@
 
     <div class="container">
 
-        <a href="/" class="map-return">
+        <a href="/mapa" class="map-return">
             🗺️ {{ __('messages.voltar_mapa') }}
         </a>
 
@@ -624,7 +624,7 @@
                         {{ __('messages.daily_chest_available') }}
                     </p>
 
-                    <a href="/" class="explore-button">
+                    <a href="/mapa" class="explore-button">
                         🗺️ {{ __('messages.buscar_tesouro') }}
                     </a>
 

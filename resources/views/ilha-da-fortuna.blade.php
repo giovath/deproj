@@ -512,7 +512,7 @@
                     throw new Error('A missão não foi registrada.');
                 }
 
-                window.location.href = "{{ url('/') }}";
+                window.location.href = "{{ url('/mapa') }}";
 
             } catch (error) {
                 console.error('Erro ao concluir Missão 1:', error);
