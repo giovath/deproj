@@ -174,19 +174,42 @@
         <h2>Produto e solicitação</h2>
 
         <div class="field"><strong>Produto:</strong> {{ $redemption->product_name }}</div>
-        <div class="field"><strong>Relíquias utilizadas:</strong>
-            {{ number_format($redemption->relics_spent, 0, ',', '.') }}</div>
-        <div class="field"><strong>Data:</strong> {{ $redemption->created_at?->format('d/m/Y H:i') }}</div>
-        <div class="field"><strong>Capitão:</strong>
-            {{ $redemption->captain?->user?->name ?? 'Capitão #' . $redemption->captain_id }}</div>
+
+        <div class="field">
+            <strong>Relíquias utilizadas:</strong>
+            {{ number_format($redemption->relics_spent, 0, ',', '.') }}
+        </div>
+
+        <div class="field">
+            <strong>Data:</strong>
+            {{ $redemption->created_at?->format('d/m/Y H:i') }}
+        </div>
+
+        <div class="field">
+            <strong>Capitão:</strong>
+            {{ $redemption->captain?->user?->name ?? 'Capitão #' . $redemption->captain_id }}
+        </div>
 
         <h2>Destinatário</h2>
 
         <div class="field"><strong>Nome:</strong> {{ $redemption->recipient_name }}</div>
-        <div class="field"><strong>Contato preferencial:</strong> {{ $redemption->contact_preference }}</div>
-        <div class="field"><strong>Telefone:</strong> {{ $redemption->recipient_phone ?: 'Não informado' }}</div>
-        <div class="field"><strong>E-mail:</strong> {{ $redemption->recipient_email ?: 'Não informado' }}</div>
 
+        <div class="field">
+            <strong>Contato preferencial:</strong>
+            {{ $redemption->contact_preference }}
+        </div>
+
+        <div class="field">
+            <strong>Telefone:</strong>
+            {{ $redemption->recipient_phone ?: 'Não informado' }}
+        </div>
+
+        <div class="field">
+            <strong>E-mail:</strong>
+            {{ $redemption->recipient_email ?: 'Não informado' }}
+        </div>
+
+        {{-- Dados específicos de cada modalidade de entrega --}}
 
         @if ($redemption->delivery_type === 'pix')
             <h2>Dados do PIX</h2>
@@ -212,27 +235,69 @@
                     {{ $redemption->pix_transaction_id }}
                 </div>
             @endif
-        @else
+        @elseif ($redemption->delivery_type === 'physical')
             <h2>Endereço de entrega</h2>
 
-            <div class="field"><strong>País:</strong> {{ $redemption->country_code }}</div>
-            <div class="field"><strong>CEP:</strong> {{ $redemption->postal_code ?: 'Não informado' }}</div>
-            <div class="field"><strong>Estado / Região:</strong> {{ $redemption->region ?: 'Não informado' }}</div>
-            <div class="field"><strong>Cidade:</strong> {{ $redemption->city }}</div>
-            <div class="field"><strong>Bairro:</strong> {{ $redemption->locality ?: 'Não informado' }}</div>
-            <div class="field"><strong>Endereço:</strong> {{ $redemption->address_line1 }}</div>
-            <div class="field"><strong>Complemento:</strong> {{ $redemption->address_line2 ?: 'Não informado' }}</div>
-            <div class="field"><strong>Instruções:</strong> {{ $redemption->delivery_instructions ?: 'Nenhuma' }}
+            <div class="field">
+                <strong>País:</strong> {{ $redemption->country_code }}
+            </div>
+
+            <div class="field">
+                <strong>CEP:</strong> {{ $redemption->postal_code ?: 'Não informado' }}
+            </div>
+
+            <div class="field">
+                <strong>Estado / Região:</strong> {{ $redemption->region ?: 'Não informado' }}
+            </div>
+
+            <div class="field">
+                <strong>Cidade:</strong> {{ $redemption->city }}
+            </div>
+
+            <div class="field">
+                <strong>Bairro:</strong> {{ $redemption->locality ?: 'Não informado' }}
+            </div>
+
+            <div class="field">
+                <strong>Endereço:</strong> {{ $redemption->address_line1 }}
+            </div>
+
+            <div class="field">
+                <strong>Complemento:</strong> {{ $redemption->address_line2 ?: 'Não informado' }}
+            </div>
+
+            <div class="field">
+                <strong>Instruções:</strong>
+                {{ $redemption->delivery_instructions ?: 'Nenhuma' }}
+            </div>
+        @elseif ($redemption->delivery_type === 'digital')
+            <h2>Gift Card digital</h2>
+
+            <div class="field">
+                <strong>Entrega:</strong>
+                Código digital enviado ao e-mail informado.
+            </div>
+
+            <div class="field">
+                <strong>Status do código:</strong>
+                {{ $redemption->giftCardCode ? 'Código atribuído' : 'Aguardando atribuição' }}
             </div>
         @endif
 
+        {{-- Rastreamento: somente produtos físicos --}}
 
-        @if ($redemption->delivery_type !== 'pix' && ($redemption->shipping_carrier || $redemption->tracking_code))
+        @if ($redemption->delivery_type === 'physical' && ($redemption->shipping_carrier || $redemption->tracking_code))
             <h2>Rastreamento</h2>
 
-            <div class="field"><strong>Transportadora:</strong> {{ $redemption->shipping_carrier ?: 'Não informado' }}
+            <div class="field">
+                <strong>Transportadora:</strong>
+                {{ $redemption->shipping_carrier ?: 'Não informado' }}
             </div>
-            <div class="field"><strong>Código:</strong> {{ $redemption->tracking_code ?: 'Não informado' }}</div>
+
+            <div class="field">
+                <strong>Código:</strong>
+                {{ $redemption->tracking_code ?: 'Não informado' }}
+            </div>
 
             @if ($redemption->tracking_url)
                 <div class="field">
@@ -243,6 +308,8 @@
                 </div>
             @endif
         @endif
+
+        {{-- Aprovação da solicitação --}}
 
         @if ($redemption->status === 'requested')
             <section class="panel">
@@ -255,6 +322,7 @@
             </section>
         @endif
 
+        {{-- Confirmação de pagamento PIX --}}
 
         @if ($redemption->status === 'approved' && $redemption->delivery_type === 'pix')
             <section class="panel">
@@ -269,6 +337,7 @@
                     @csrf
 
                     <label for="pix_transaction_id">Referência / ID da transação</label>
+
                     <input id="pix_transaction_id" name="pix_transaction_id" value="{{ old('pix_transaction_id') }}"
                         maxlength="120" required>
 
@@ -280,7 +349,9 @@
             </section>
         @endif
 
-        @if ($redemption->status === 'approved' && $redemption->delivery_type !== 'pix')
+        {{-- Registro de envio: somente produtos físicos --}}
+
+        @if ($redemption->status === 'approved' && $redemption->delivery_type === 'physical')
             <section class="panel">
                 <h2>Registrar envio</h2>
 
@@ -288,14 +359,17 @@
                     @csrf
 
                     <label for="shipping_carrier">Transportadora</label>
+
                     <input id="shipping_carrier" name="shipping_carrier"
                         value="{{ old('shipping_carrier', $redemption->shipping_carrier) }}" maxlength="100" required>
 
                     <label for="tracking_code">Código de rastreamento</label>
+
                     <input id="tracking_code" name="tracking_code"
                         value="{{ old('tracking_code', $redemption->tracking_code) }}" maxlength="100" required>
 
                     <label for="tracking_url">Link de rastreamento (opcional)</label>
+
                     <input id="tracking_url" type="url" name="tracking_url"
                         value="{{ old('tracking_url', $redemption->tracking_url) }}" maxlength="2000">
 
@@ -304,27 +378,35 @@
             </section>
         @endif
 
+        {{-- Conclusão manual: somente produtos físicos enviados --}}
 
-        @if ($redemption->status === 'shipped' && $redemption->delivery_type !== 'pix')
+        @if ($redemption->status === 'shipped' && $redemption->delivery_type === 'physical')
             <section class="panel">
                 <h2>Concluir resgate</h2>
 
                 <form method="POST" action="{{ route('admin.redemptions.complete', $redemption->id) }}">
                     @csrf
+
                     <button type="submit">Marcar como concluído</button>
                 </form>
             </section>
         @endif
 
+        {{-- Cancelamento --}}
+
         @if (in_array($redemption->status, ['requested', 'approved'], true))
             <section class="panel">
                 <h2>Cancelar solicitação</h2>
-                <p>As relíquias serão devolvidas à carteira do capitão e o estoque será restaurado, quando aplicável.
+
+                <p>
+                    As relíquias serão devolvidas à carteira do capitão e o estoque
+                    será restaurado, quando aplicável.
                 </p>
 
                 <form method="POST" action="{{ route('admin.redemptions.cancel', $redemption->id) }}"
                     onsubmit="return confirm('Confirma o cancelamento e a devolução das relíquias?')">
                     @csrf
+
                     <button type="submit" class="danger">Cancelar resgate</button>
                 </form>
             </section>

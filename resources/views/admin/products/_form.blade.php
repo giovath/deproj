@@ -8,7 +8,8 @@
 
 <div class="field">
     <label for="name">Nome do produto *</label>
-    <input id="name" type="text" name="name" maxlength="255" value="{{ old('name', $product?->name) }}" required>
+    <input id="name" type="text" name="name" maxlength="255"
+        value="{{ old('name', $product?->name) }}" required>
 </div>
 
 <div class="field">
@@ -18,35 +19,47 @@
 
 <div class="field">
     <label for="image_url">URL da imagem</label>
-    <input id="image_url" type="url" name="image_url" value="{{ old('image_url', $product?->image_url) }}"
+    <input id="image_url" type="url" name="image_url"
+        value="{{ old('image_url', $product?->image_url) }}"
         placeholder="https://...">
 </div>
 
 <div class="field">
     <label for="external_product_url">Link externo do produto (opcional)</label>
     <input id="external_product_url" type="url" name="external_product_url"
-        value="{{ old('external_product_url', $product?->external_product_url) }}" placeholder="https://...">
+        value="{{ old('external_product_url', $product?->external_product_url) }}"
+        placeholder="https://...">
     <small>
         Link para TikTok Shop, loja parceira ou outra página externa de compra.
     </small>
 </div>
 
-
 <div class="field">
     <label for="delivery_type">Modalidade de entrega *</label>
+
     <select id="delivery_type" name="delivery_type" required>
-        <option value="physical" @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'physical')>
+        <option value="physical"
+            @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'physical')>
             Entrega física
         </option>
-        <option value="pix" @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'pix')>
+
+        <option value="pix"
+            @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'pix')>
             PIX (ClickCard)
         </option>
+
+        <option value="digital"
+            @selected(old('delivery_type', $product?->delivery_type ?? 'physical') === 'digital')>
+            Gift Card digital
+        </option>
     </select>
-    <small>
-        Produtos físicos exigem endereço de entrega. Produtos PIX exigem uma chave PIX do destinatário.
+
+    <small id="delivery-type-help">
+        Produtos físicos exigem endereço de entrega.
+        Produtos PIX exigem uma chave PIX do destinatário.
+        Gift Cards digitais são entregues por e-mail.
     </small>
 </div>
-
 
 <h2>Custos do produto</h2>
 
@@ -57,20 +70,26 @@
 <div class="grid">
     <div class="field">
         <label for="acquisition_cost">Custo de aquisição (R$) *</label>
-        <input id="acquisition_cost" type="number" name="acquisition_cost" min="0" max="99999999.99"
-            step="0.01" value="{{ old('acquisition_cost', $moneyValue($product?->acquisition_cost)) }}" required>
+        <input id="acquisition_cost" type="number" name="acquisition_cost"
+            min="0" max="99999999.99" step="0.01"
+            value="{{ old('acquisition_cost', $moneyValue($product?->acquisition_cost)) }}"
+            required>
     </div>
 
     <div class="field">
         <label for="shipping_cost">Frete (R$) *</label>
-        <input id="shipping_cost" type="number" name="shipping_cost" min="0" max="99999999.99" step="0.01"
-            value="{{ old('shipping_cost', $moneyValue($product?->shipping_cost)) }}" required>
+        <input id="shipping_cost" type="number" name="shipping_cost"
+            min="0" max="99999999.99" step="0.01"
+            value="{{ old('shipping_cost', $moneyValue($product?->shipping_cost)) }}"
+            required>
     </div>
 
     <div class="field">
         <label for="additional_cost">Custos adicionais (R$) *</label>
-        <input id="additional_cost" type="number" name="additional_cost" min="0" max="99999999.99"
-            step="0.01" value="{{ old('additional_cost', $moneyValue($product?->additional_cost)) }}" required>
+        <input id="additional_cost" type="number" name="additional_cost"
+            min="0" max="99999999.99" step="0.01"
+            value="{{ old('additional_cost', $moneyValue($product?->additional_cost)) }}"
+            required>
     </div>
 </div>
 
@@ -84,20 +103,28 @@
 <div class="grid">
     <div class="field">
         <label for="relic_price">Preço em relíquias *</label>
-        <input id="relic_price" type="number" name="relic_price" min="1" step="1"
-            value="{{ old('relic_price', $product?->relic_price) }}" required>
+        <input id="relic_price" type="number" name="relic_price"
+            min="1" step="1"
+            value="{{ old('relic_price', $product?->relic_price) }}"
+            required>
     </div>
 
     <div class="field">
-        <label for="stock">Estoque</label>
-        <input id="stock" type="number" name="stock" min="0" step="1"
-            value="{{ old('stock', $product?->stock) }}" placeholder="Deixe vazio para ilimitado">
-        <small>Zero significa esgotado. Vazio significa ilimitado.</small>
+        <label for="stock">Estoque tradicional</label>
+        <input id="stock" type="number" name="stock"
+            min="0" step="1"
+            value="{{ old('stock', $product?->stock) }}"
+            placeholder="Deixe vazio para ilimitado">
+
+        <small id="stock-help">
+            Zero significa esgotado. Vazio significa ilimitado.
+        </small>
     </div>
 
     <div class="field">
         <label for="sort_order">Ordem de exibição</label>
-        <input id="sort_order" type="number" name="sort_order" min="0" step="1"
+        <input id="sort_order" type="number" name="sort_order"
+            min="0" step="1"
             value="{{ old('sort_order', $product?->sort_order ?? 0) }}">
     </div>
 </div>
@@ -120,7 +147,8 @@
 
 <div class="field checkbox-field">
     <label>
-        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product?->is_active ?? false))>
+        <input type="checkbox" name="is_active" value="1"
+            @checked(old('is_active', $product?->is_active ?? false))>
         Produto ativo e disponível para resgate
     </label>
 </div>
@@ -144,6 +172,10 @@
         ];
 
         const output = document.getElementById('total-cost');
+        const deliveryType = document.getElementById('delivery_type');
+        const stock = document.getElementById('stock');
+        const stockHelp = document.getElementById('stock-help');
+        const deliveryHelp = document.getElementById('delivery-type-help');
 
         function updateTotal() {
             const total = fields.reduce((sum, field) => {
@@ -157,8 +189,40 @@
             });
         }
 
-        fields.forEach(field => field.addEventListener('input', updateTotal));
+        function updateDeliveryFields() {
+            const isDigital = deliveryType.value === 'digital';
+            const isPix = deliveryType.value === 'pix';
+
+            stock.disabled = isDigital;
+
+            if (isDigital) {
+                stockHelp.textContent =
+                    'Não utilizado. A disponibilidade será controlada pelos códigos cadastrados no estoque digital.';
+
+                deliveryHelp.textContent =
+                    'Gift Cards digitais são entregues por e-mail. Cadastre os códigos separadamente no estoque digital.';
+            } else if (isPix) {
+                stockHelp.textContent =
+                    'Zero significa esgotado. Vazio significa ilimitado.';
+
+                deliveryHelp.textContent =
+                    'Resgates PIX exigem uma chave PIX do destinatário.';
+            } else {
+                stockHelp.textContent =
+                    'Zero significa esgotado. Vazio significa ilimitado.';
+
+                deliveryHelp.textContent =
+                    'Produtos físicos exigem endereço de entrega.';
+            }
+        }
+
+        fields.forEach(field => {
+            field.addEventListener('input', updateTotal);
+        });
+
+        deliveryType.addEventListener('change', updateDeliveryFields);
 
         updateTotal();
+        updateDeliveryFields();
     })();
 </script>

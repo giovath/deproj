@@ -761,7 +761,14 @@
 
                                 <div class="product-stock">
 
-                                    @if ($product->stock === null)
+                                    @if ($product->delivery_type === 'digital')
+                                        @if ($product->available_codes_count > 0)
+                                            {{ $product->available_codes_count }}
+                                            {{ $product->available_codes_count === 1 ? 'Gift Card disponível' : 'Gift Cards disponíveis' }}
+                                        @else
+                                            Gift Cards esgotados.
+                                        @endif
+                                    @elseif ($product->stock === null)
                                         Disponibilidade limitada ao período do catálogo.
                                     @elseif ($product->stock > 0)
                                         {{ $product->stock }}
@@ -781,7 +788,9 @@
                                 </a>
                             @endif
 
-                            @if ($product->stock !== null && $product->stock <= 0)
+                            @if (
+                                ($product->delivery_type === 'digital' && $product->available_codes_count <= 0) ||
+                                    ($product->delivery_type !== 'digital' && $product->stock !== null && $product->stock <= 0))
                                 <button type="button" disabled>
                                     Esgotado
                                 </button>
@@ -849,6 +858,36 @@
                             {{ $redemption->recipient_name }}
 
                         </div>
+
+                        @if ($redemption->delivery_type === 'digital')
+                            <div
+                                style="margin-top:12px; padding:14px; background:rgba(240,195,106,0.08); border:1px solid rgba(240,195,106,0.25); border-radius:8px;">
+
+                                <strong style="color:#f0c36a;">
+                                    Gift Card digital
+                                </strong>
+
+                                @if ($redemption->giftCardCode)
+                                    <p style="margin:10px 0 6px;">
+                                        Seu código está disponível:
+                                    </p>
+
+                                    <code
+                                        style="display:block; padding:12px; background:rgba(0,0,0,0.25); border-radius:8px; word-break:break-all; color:#fff;">
+                                        {{ $redemption->giftCardCode->code }}
+                                    </code>
+
+                                    <p class="redemption-meta" style="margin-top:8px;">
+                                        Guarde este código e siga as instruções de utilização do Gift Card.
+                                    </p>
+                                @else
+                                    <p class="redemption-meta" style="margin-top:8px;">
+                                        Seu Gift Card está aguardando aprovação e atribuição do código.
+                                    </p>
+                                @endif
+
+                            </div>
+                        @endif
 
                         <div class="status">
 
@@ -1188,18 +1227,31 @@
                 }
 
                 const isPix = deliveryType === 'pix';
+                const isDigital = deliveryType === 'digital';
+                const isPhysical = deliveryType === 'physical';
 
                 const pixFields = document.getElementById('pixFields');
                 const physicalFields = document.getElementById('physicalDeliveryFields');
+                const emailField = document.getElementById('recipient_email');
+                const contactPreference = document.getElementById('contact_preference');
 
                 document.getElementById('redemptionProductId').value = productId;
 
                 document.getElementById('selectedProduct').textContent =
                     productName + ' — ' + relicPrice + ' relíquias';
 
+                // Exibe somente os campos correspondentes ao tipo de entrega.
                 pixFields.hidden = !isPix;
-                physicalFields.hidden = isPix;
+                physicalFields.hidden = !isPhysical;
 
+                // Gift Card digital exige e-mail.
+                emailField.required = isDigital;
+
+                if (isDigital) {
+                    contactPreference.value = 'email';
+                }
+
+                // Ativa os campos PIX somente para produtos PIX.
                 pixFields.querySelectorAll('input, select, textarea').forEach((field) => {
                     field.disabled = !isPix;
 
@@ -1212,10 +1264,12 @@
                     }
                 });
 
+                // Ativa os campos de endereço somente para produtos físicos.
                 physicalFields.querySelectorAll('input, select, textarea').forEach((field) => {
-                    field.disabled = isPix;
+                    field.disabled = !isPhysical;
                 });
 
+                // Gera uma chave única para evitar solicitações duplicadas.
                 if (window.crypto && typeof window.crypto.randomUUID === 'function') {
                     document.getElementById('idempotencyKey').value =
                         window.crypto.randomUUID();
@@ -1241,14 +1295,26 @@
                 @endphp
 
                 @if ($previousProduct)
-                    const isPix = @json($previousProduct->delivery_type === 'pix');
+                    const deliveryType = @json($previousProduct->delivery_type);
+
+                    const isPix = deliveryType === 'pix';
+                    const isDigital = deliveryType === 'digital';
+                    const isPhysical = deliveryType === 'physical';
 
                     const modal = document.getElementById('redemptionModal');
                     const pixFields = document.getElementById('pixFields');
                     const physicalFields = document.getElementById('physicalDeliveryFields');
+                    const emailField = document.getElementById('recipient_email');
+                    const contactPreference = document.getElementById('contact_preference');
 
                     pixFields.hidden = !isPix;
-                    physicalFields.hidden = isPix;
+                    physicalFields.hidden = !isPhysical;
+
+                    emailField.required = isDigital;
+
+                    if (isDigital) {
+                        contactPreference.value = 'email';
+                    }
 
                     pixFields.querySelectorAll('input, select, textarea').forEach((field) => {
                         field.disabled = !isPix;
@@ -1263,7 +1329,7 @@
                     });
 
                     physicalFields.querySelectorAll('input, select, textarea').forEach((field) => {
-                        field.disabled = isPix;
+                        field.disabled = !isPhysical;
                     });
 
                     document.getElementById('selectedProduct').textContent =

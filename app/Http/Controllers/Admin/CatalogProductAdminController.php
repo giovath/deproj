@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CatalogProduct;
+use App\Models\GiftCardCode;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +16,15 @@ class CatalogProductAdminController extends Controller
     {
         $products = CatalogProduct::query()
             ->withCount('redemptions')
+            ->addSelect([
+                'available_codes_count' => GiftCardCode::query()
+                    ->selectRaw('COUNT(*)')
+                    ->whereColumn(
+                        'gift_card_codes.catalog_product_id',
+                        'catalog_products.id'
+                    )
+                    ->whereNull('gift_card_codes.relic_redemption_id'),
+            ])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->paginate(20);
@@ -81,59 +91,71 @@ class CatalogProductAdminController extends Controller
                 'string',
                 'max:255',
             ],
+
             'delivery_type' => [
                 'required',
                 'string',
-                'in:physical,pix',
+                'in:physical,pix,digital',
             ],
+
             'description' => [
                 'nullable',
                 'string',
             ],
+
             'image_url' => [
                 'nullable',
                 'url',
                 'max:2000',
             ],
+
             'external_product_url' => [
                 'nullable',
                 'url',
                 'max:2000',
             ],
+
             'acquisition_cost' => [
                 'required',
                 'regex:/^\d{1,8}([,.]\d{1,2})?$/',
             ],
+
             'shipping_cost' => [
                 'required',
                 'regex:/^\d{1,8}([,.]\d{1,2})?$/',
             ],
+
             'additional_cost' => [
                 'required',
                 'regex:/^\d{1,8}([,.]\d{1,2})?$/',
             ],
+
             'relic_price' => [
                 'required',
                 'integer',
                 'min:1',
                 'max:' . self::MAX_INTEGER,
             ],
+
             'stock' => [
                 'nullable',
                 'integer',
                 'min:0',
                 'max:' . self::MAX_INTEGER,
             ],
+
             'sort_order' => [
                 'nullable',
                 'integer',
                 'min:0',
                 'max:' . self::MAX_INTEGER,
             ],
+
             'starts_at' => [
                 'nullable',
                 'date',
             ],
+
             'ends_at' => [
                 'nullable',
                 'date',
@@ -156,7 +178,11 @@ class CatalogProductAdminController extends Controller
             'additional_cost'
         );
 
-        $validated['stock'] = $validated['stock'] ?? null;
+        // Produtos digitais controlam estoque pela tabela gift_card_codes.
+        $validated['stock'] = $validated['delivery_type'] === 'digital'
+            ? null
+            : ($validated['stock'] ?? null);
+
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
 

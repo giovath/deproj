@@ -12,11 +12,12 @@ use RuntimeException;
 class RelicRedemptionService
 {
     public function __construct(
-        private CaptainWalletService $walletService
+        private CaptainWalletService $walletService,
+        private GiftCardInventoryService $giftCardInventory
     ) {}
 
     /**
-     * Registra uma solicitaÃ§Ã£o de resgate.
+     * Registra uma solicitação de resgate.
      */
     public function create(
         Captain $captain,
@@ -53,25 +54,33 @@ class RelicRedemptionService
 
             if (!$product->is_active) {
                 throw new RuntimeException(
-                    'Este produto nÃ£o estÃ¡ disponÃ­vel.'
+                    'Este produto não está disponível.'
                 );
             }
 
             if ($product->starts_at && now()->lt($product->starts_at)) {
                 throw new RuntimeException(
-                    'Este produto ainda nÃ£o estÃ¡ disponÃ­vel.'
+                    'Este produto ainda não está disponível.'
                 );
             }
 
             if ($product->ends_at && now()->gt($product->ends_at)) {
                 throw new RuntimeException(
-                    'O perÃ­odo de resgate deste produto terminou.'
+                    'O período de resgate deste produto terminou.'
                 );
             }
 
-            if ($product->stock !== null && $product->stock <= 0) {
+            // Produtos digitais utilizam o estoque de códigos.
+            // Os demais continuam utilizando catalog_products.stock.
+            if ($product->delivery_type === 'digital') {
+                if ($this->giftCardInventory->availableCount($product->id) <= 0) {
+                    throw new RuntimeException(
+                        'Este Gift Card está esgotado.'
+                    );
+                }
+            } elseif ($product->stock !== null && $product->stock <= 0) {
                 throw new RuntimeException(
-                    'Este produto estÃ¡ esgotado.'
+                    'Este produto está esgotado.'
                 );
             }
 
@@ -79,7 +88,7 @@ class RelicRedemptionService
 
             if ($relicsSpent <= 0) {
                 throw new RuntimeException(
-                    'O preÃ§o de resgate deste produto Ã© invÃ¡lido.'
+                    'O preço de resgate deste produto é inválido.'
                 );
             }
 
@@ -101,7 +110,7 @@ class RelicRedemptionService
             if ($product->delivery_type === 'pix') {
                 $redemptionData['pix_key_type'] = $recipientData['pix_key_type'];
                 $redemptionData['pix_key'] = $recipientData['pix_key'];
-            } else {
+            } elseif ($product->delivery_type === 'physical') {
                 $redemptionData = array_merge($redemptionData, [
                     'country_code' => strtoupper($recipientData['country_code']),
                     'postal_code' => $recipientData['postal_code'] ?? null,
@@ -125,7 +134,8 @@ class RelicRedemptionService
                 'Resgate de produto: ' . $product->name
             );
 
-            if ($product->stock !== null) {
+            // O estoque tradicional não é utilizado por produtos digitais.
+            if ($product->delivery_type !== 'digital' && $product->stock !== null) {
                 $product->decrement('stock');
             }
 
@@ -134,7 +144,7 @@ class RelicRedemptionService
     }
 
     /**
-     * Aprova uma solicitaÃ§Ã£o.
+     * Aprova uma solicitação.
      */
     public function approve(int $redemptionId): RelicRedemption
     {
@@ -144,13 +154,34 @@ class RelicRedemptionService
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            if ($redemption->delivery_type === 'digital') {
+                if ($redemption->status === RelicRedemption::STATUS_COMPLETED) {
+                    return $redemption;
+                }
+
+                if ($redemption->status !== RelicRedemption::STATUS_REQUESTED) {
+                    throw new RuntimeException(
+                        'Esta solicitação não pode ser aprovada no estado atual.'
+                    );
+                }
+
+                // A atribuição e a conclusão acontecem na mesma transação.
+                $this->giftCardInventory->assignAvailableCode($redemption);
+
+                $redemption->update([
+                    'status' => RelicRedemption::STATUS_COMPLETED,
+                ]);
+
+                return $redemption->refresh();
+            }
+
             if ($redemption->status === RelicRedemption::STATUS_APPROVED) {
                 return $redemption;
             }
 
             if ($redemption->status !== RelicRedemption::STATUS_REQUESTED) {
                 throw new RuntimeException(
-                    'Esta solicitaÃ§Ã£o nÃ£o pode ser aprovada no estado atual.'
+                    'Esta solicitação não pode ser aprovada no estado atual.'
                 );
             }
 
@@ -182,15 +213,15 @@ class RelicRedemptionService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($redemption->delivery_type === 'pix') {
+            if ($redemption->delivery_type !== 'physical') {
                 throw new RuntimeException(
-                    'Resgates PIX nÃ£o podem ser registrados como envio fÃ­sico.'
+                    'Somente resgates físicos podem ser registrados como envio.'
                 );
             }
 
             if ($redemption->status !== RelicRedemption::STATUS_APPROVED) {
                 throw new RuntimeException(
-                    'Somente solicitaÃ§Ãµes aprovadas podem ser enviadas.'
+                    'Somente solicitações aprovadas podem ser enviadas.'
                 );
             }
 
@@ -206,7 +237,7 @@ class RelicRedemptionService
     }
 
     /**
-     * Conclui uma solicitaÃ§Ã£o fÃ­sica jÃ¡ enviada.
+     * Conclui uma solicitação física já enviada.
      */
     public function complete(int $redemptionId): RelicRedemption
     {
@@ -216,9 +247,9 @@ class RelicRedemptionService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($redemption->delivery_type === 'pix') {
+            if ($redemption->delivery_type !== 'physical') {
                 throw new RuntimeException(
-                    'Resgates PIX devem ser concluÃ­dos pelo registro do pagamento.'
+                    'Somente resgates físicos enviados podem ser concluídos por este método.'
                 );
             }
 
@@ -228,7 +259,7 @@ class RelicRedemptionService
 
             if ($redemption->status !== RelicRedemption::STATUS_SHIPPED) {
                 throw new RuntimeException(
-                    'Somente solicitaÃ§Ãµes enviadas podem ser concluÃ­das.'
+                    'Somente solicitações enviadas podem ser concluídas.'
                 );
             }
 
@@ -258,7 +289,7 @@ class RelicRedemptionService
 
             if ($redemption->delivery_type !== 'pix') {
                 throw new RuntimeException(
-                    'Esta solicitaÃ§Ã£o nÃ£o Ã© um resgate PIX.'
+                    'Esta solicitação não é um resgate PIX.'
                 );
             }
 
@@ -266,7 +297,7 @@ class RelicRedemptionService
 
             if ($transactionId === '') {
                 throw new RuntimeException(
-                    'Informe a referÃªncia da transferÃªncia PIX.'
+                    'Informe a referência da transferência PIX.'
                 );
             }
 
@@ -276,7 +307,7 @@ class RelicRedemptionService
                 }
 
                 throw new RuntimeException(
-                    'Este resgate PIX jÃ¡ foi concluÃ­do com outra referÃªncia de pagamento.'
+                    'Este resgate PIX já foi concluído com outra referência de pagamento.'
                 );
             }
 
@@ -297,7 +328,7 @@ class RelicRedemptionService
     }
 
     /**
-     * Cancela uma solicitaÃ§Ã£o e devolve as relÃ­quias.
+     * Cancela uma solicitação e devolve as relíquias.
      */
     public function cancel(int $redemptionId): RelicRedemption
     {
@@ -320,25 +351,28 @@ class RelicRedemptionService
                 true
             )) {
                 throw new RuntimeException(
-                    'Esta solicitaÃ§Ã£o nÃ£o pode ser cancelada no estado atual.'
+                    'Esta solicitação não pode ser cancelada no estado atual.'
                 );
             }
 
             $captain = $redemption->captain()->firstOrFail();
 
-            // Devolve as relÃ­quias e registra o crÃ©dito no histÃ³rico.
+            // Devolve as relíquias e registra o crédito no histórico.
             $this->walletService->credit(
                 $captain,
                 'relics',
                 (int) $redemption->relics_spent,
                 'relic_redemption_refund',
                 $redemption->id,
-                'DevoluÃ§Ã£o de relÃ­quias: ' . $redemption->product_name
+                'Devolução de relíquias: ' . $redemption->product_name
             );
 
-            // Restaura o estoque, caso o produto ainda exista
-            // e tenha controle de estoque limitado.
-            if ($redemption->catalog_product_id !== null) {
+            // Restaura apenas o estoque tradicional.
+            // Códigos digitais nunca são liberados automaticamente.
+            if (
+                $redemption->delivery_type !== 'digital'
+                && $redemption->catalog_product_id !== null
+            ) {
                 $product = CatalogProduct::query()
                     ->whereKey($redemption->catalog_product_id)
                     ->lockForUpdate()

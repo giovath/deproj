@@ -29,15 +29,12 @@ class RelicRedemptionAdminController extends Controller
     public function show(int $id)
     {
         $redemption = RelicRedemption::query()
-            ->with(['captain.user', 'product'])
+            ->with(['captain.user', 'product', 'giftCardCode'])
             ->findOrFail($id);
 
         return view('admin.redemptions.show', compact('redemption'));
     }
 
-    /**
-     * Aprova uma solicitação.
-     */
     public function approve(
         int $id,
         RelicRedemptionService $service
@@ -53,30 +50,15 @@ class RelicRedemptionAdminController extends Controller
         }
     }
 
-    /**
-     * Registra o envio de um produto.
-     */
     public function ship(
         Request $request,
         int $id,
         RelicRedemptionService $service
     ) {
         $validated = $request->validate([
-            'shipping_carrier' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-            'tracking_code' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-            'tracking_url' => [
-                'nullable',
-                'url',
-                'max:2000',
-            ],
+            'shipping_carrier' => ['required', 'string', 'max:100'],
+            'tracking_code' => ['required', 'string', 'max:100'],
+            'tracking_url' => ['nullable', 'url', 'max:2000'],
         ]);
 
         try {
@@ -95,9 +77,6 @@ class RelicRedemptionAdminController extends Controller
         }
     }
 
-    /**
-     * Marca uma solicitação como concluída.
-     */
     public function complete(
         int $id,
         RelicRedemptionService $service
@@ -113,9 +92,6 @@ class RelicRedemptionAdminController extends Controller
         }
     }
 
-    /**
-     * Registra o pagamento de uma solicitação PIX.
-     */
     public function completePix(
         Request $request,
         int $id,
@@ -142,9 +118,7 @@ class RelicRedemptionAdminController extends Controller
             return back()->with('error', $exception->getMessage());
         }
     }
-    /**
-     * Cancela uma solicitação e devolve as relíquias.
-     */
+
     public function cancel(
         int $id,
         RelicRedemptionService $service

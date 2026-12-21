@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class RelicRedemption extends Model
 {
@@ -67,5 +68,10 @@ class RelicRedemption extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(CatalogProduct::class, 'catalog_product_id');
+    }
+
+    public function giftCardCode(): HasOne
+    {
+        return $this->hasOne(GiftCardCode::class, 'relic_redemption_id');
     }
 }

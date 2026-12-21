@@ -30,7 +30,9 @@ class RelicRedemptionController extends Controller
             ],
         ]);
 
-        $product = CatalogProduct::findOrFail((int) $validated['product_id']);
+        $product = CatalogProduct::findOrFail(
+            (int) $validated['product_id']
+        );
 
         $rules = [
             'idempotency_key' => [
@@ -65,7 +67,14 @@ class RelicRedemptionController extends Controller
             ],
         ];
 
-        if ($product->delivery_type === 'pix') {
+        if ($product->delivery_type === 'digital') {
+            // Gift Cards digitais precisam de um e-mail de entrega.
+            $rules['recipient_email'] = [
+                'required',
+                'email',
+                'max:254',
+            ];
+        } elseif ($product->delivery_type === 'pix') {
             $rules = array_merge($rules, [
                 'pix_key_type' => [
                     'required',
@@ -83,7 +92,7 @@ class RelicRedemptionController extends Controller
                     'accepted',
                 ],
             ]);
-        } else {
+        } elseif ($product->delivery_type === 'physical') {
             $rules = array_merge($rules, [
                 'country_code' => [
                     'required',
@@ -133,6 +142,8 @@ class RelicRedemptionController extends Controller
                     'max:2000',
                 ],
             ]);
+        } else {
+            abort(422, 'Tipo de entrega inválido.');
         }
 
         $validated = array_merge(
@@ -142,6 +153,12 @@ class RelicRedemptionController extends Controller
 
         if (isset($validated['pix_key'])) {
             $validated['pix_key'] = trim($validated['pix_key']);
+        }
+
+        if (isset($validated['recipient_email'])) {
+            $validated['recipient_email'] = trim(
+                $validated['recipient_email']
+            );
         }
 
         $captain = $captainService->getOrCreate();

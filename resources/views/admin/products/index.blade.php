@@ -57,7 +57,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 950px;
         }
 
         th,
@@ -86,6 +86,7 @@
             background: transparent;
             color: #f0c36a;
             font-size: .85rem;
+            white-space: nowrap;
         }
 
         .action:hover {
@@ -162,6 +163,20 @@
         .muted {
             color: #c8b18a;
             font-size: .8rem;
+        }
+
+        .inventory-count {
+            display: block;
+            margin-bottom: 7px;
+            color: #b8efc8;
+            font-weight: bold;
+        }
+
+        .actions-cell {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
         }
 
         @media (max-width: 600px) {
@@ -253,7 +268,14 @@
                                 </td>
 
                                 <td>
-                                    {{ $product->stock === null ? 'Ilimitado' : $product->stock }}
+                                    @if ($product->delivery_type === 'digital')
+                                        <span class="inventory-count">
+                                            {{ $product->available_codes_count }} disponíveis
+                                        </span>
+                                        <span class="muted">Estoque digital</span>
+                                    @else
+                                        {{ $product->stock === null ? 'Ilimitado' : $product->stock }}
+                                    @endif
                                 </td>
 
                                 <td>{{ $product->redemptions_count }}</td>
@@ -269,21 +291,30 @@
                                 <td>{{ $product->sort_order }}</td>
 
                                 <td>
-                                    <a class="action" href="{{ route('admin.products.edit', $product->id) }}">
-                                        Editar
-                                    </a>
+                                    <div class="actions-cell">
+                                        <a class="action" href="{{ route('admin.products.edit', $product->id) }}">
+                                            Editar
+                                        </a>
 
-                                    <form method="POST"
-                                        action="{{ route('admin.products.toggle-status', $product->id) }}"
-                                        onsubmit="return confirm('Deseja alterar o status deste produto?')">
-                                        @csrf
-                                        @method('PATCH')
+                                        @if ($product->delivery_type === 'digital')
+                                            <a class="action primary"
+                                                href="{{ route('admin.products.gift-cards', $product->id) }}">
+                                                Gerenciar códigos
+                                            </a>
+                                        @endif
 
-                                        <button type="submit"
-                                            class="action {{ $product->is_active ? 'danger' : '' }}">
-                                            {{ $product->is_active ? 'Desativar' : 'Ativar' }}
-                                        </button>
-                                    </form>
+                                        <form method="POST"
+                                            action="{{ route('admin.products.toggle-status', $product->id) }}"
+                                            onsubmit="return confirm('Deseja alterar o status deste produto?')">
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button type="submit"
+                                                class="action {{ $product->is_active ? 'danger' : '' }}">
+                                                {{ $product->is_active ? 'Desativar' : 'Ativar' }}
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

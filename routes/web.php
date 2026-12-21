@@ -34,6 +34,8 @@ use App\Http\Controllers\Admin\RelicRedemptionAdminController;
 
 use App\Http\Controllers\Admin\CatalogProductAdminController;
 
+use App\Http\Controllers\Admin\GiftCardInventoryAdminController;
+
 Route::redirect('/', '/porto')->name('home');
 
 Route::get('/mapa', function (
@@ -384,7 +386,16 @@ Route::get('/porto', function (
         $relics = $wallet->relics;
     }
 
-    $products = \App\Models\CatalogProduct::query()
+    $products = $products = \App\Models\CatalogProduct::query()
+        ->addSelect([
+            'available_codes_count' => \App\Models\GiftCardCode::query()
+                ->selectRaw('COUNT(*)')
+                ->whereColumn(
+                    'catalog_product_id',
+                    'catalog_products.id'
+                )
+                ->whereNull('relic_redemption_id'),
+        ])
         ->where('is_active', true)
         ->where(function ($query) {
             $query->whereNull('starts_at')
@@ -399,7 +410,10 @@ Route::get('/porto', function (
         ->get();
 
     $redemptions = $captain
-        ? $captain->redemptions()->latest()->get()
+        ? $captain->redemptions()
+        ->with('giftCardCode')
+        ->latest()
+        ->get()
         : collect();
 
     return view('porto', [
@@ -580,6 +594,17 @@ Route::middleware('admin')
 
         Route::patch('/produtos/{id}/status', [CatalogProductAdminController::class, 'toggleStatus'])
             ->name('products.toggle-status');
+
+        // Estoque de Gift Cards digitais
+        Route::get(
+            '/produtos/{id}/gift-cards',
+            [GiftCardInventoryAdminController::class, 'show']
+        )->name('products.gift-cards');
+
+        Route::post(
+            '/produtos/{id}/gift-cards',
+            [GiftCardInventoryAdminController::class, 'store']
+        )->name('products.gift-cards.store');
     });
 
 Route::middleware('auth')->post(
