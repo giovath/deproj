@@ -166,7 +166,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.products.update', $product->id) }}">
+        <form method="POST" action="{{ route('admin.products.update', $product->id) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 

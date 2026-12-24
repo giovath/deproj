@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+
 use App\Http\Controllers\Controller;
 use App\Models\CatalogProduct;
 use App\Models\GiftCardCode;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class CatalogProductAdminController extends Controller
 {
@@ -41,7 +45,22 @@ class CatalogProductAdminController extends Controller
     {
         $data = $this->validatedData($request);
 
-        CatalogProduct::create($data);
+        $uploadedPath = null;
+
+        if ($request->hasFile('image')) {
+            $uploadedPath = $this->uploadImage($request);
+            $data['image_url'] = Storage::disk('r2')->url($uploadedPath);
+        }
+
+        try {
+            CatalogProduct::create($data);
+        } catch (Throwable $exception) {
+            if ($uploadedPath !== null) {
+                Storage::disk('r2')->delete($uploadedPath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('admin.products.index')
@@ -61,7 +80,27 @@ class CatalogProductAdminController extends Controller
 
         $data = $this->validatedData($request);
 
-        $product->update($data);
+        $previousImageUrl = $product->image_url;
+        $uploadedPath = null;
+
+        if ($request->hasFile('image')) {
+            $uploadedPath = $this->uploadImage($request);
+            $data['image_url'] = Storage::disk('r2')->url($uploadedPath);
+        }
+
+        try {
+            $product->update($data);
+        } catch (Throwable $exception) {
+            if ($uploadedPath !== null) {
+                Storage::disk('r2')->delete($uploadedPath);
+            }
+
+            throw $exception;
+        }
+
+        if ($uploadedPath !== null) {
+            $this->deletePreviousR2Image($previousImageUrl);
+        }
 
         return redirect()
             ->route('admin.products.index')
@@ -81,6 +120,63 @@ class CatalogProductAdminController extends Controller
             : 'Produto desativado com sucesso.';
 
         return back()->with('success', $message);
+    }
+
+    private function uploadImage(Request $request): string
+    {
+        $file = $request->file('image');
+
+        $extension = $file->extension();
+        $filename = Str::uuid() . '.' . $extension;
+
+        $path = Storage::disk('r2')->putFileAs(
+            'products',
+            $file,
+            $filename
+        );
+
+        if ($path === false) {
+            throw new \RuntimeException(
+                'Não foi possível enviar a imagem para o Cloudflare R2.'
+            );
+        }
+
+        return $path;
+    }
+
+    private function deletePreviousR2Image(?string $imageUrl): void
+    {
+        if (!$imageUrl) {
+            return;
+        }
+
+        $publicUrl = config('filesystems.disks.r2.url');
+
+        if (!$publicUrl) {
+            return;
+        }
+
+        $imageHost = parse_url($imageUrl, PHP_URL_HOST);
+        $publicHost = parse_url($publicUrl, PHP_URL_HOST);
+        $imagePath = parse_url($imageUrl, PHP_URL_PATH);
+
+        if (
+            !$imageHost ||
+            !$publicHost ||
+            strtolower($imageHost) !== strtolower($publicHost) ||
+            !$imagePath
+        ) {
+            return;
+        }
+
+        if (!preg_match(
+            '#^/products/[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif)$#i',
+            $imagePath
+        )) {
+            return;
+        }
+
+        Storage::disk('r2')->delete(ltrim($imagePath, '/'));
     }
 
     private function validatedData(Request $request): array
@@ -103,10 +199,11 @@ class CatalogProductAdminController extends Controller
                 'string',
             ],
 
-            'image_url' => [
+            'image' => [
                 'nullable',
-                'url',
-                'max:2000',
+                'image',
+                'mimes:jpeg,jpg,png,webp,gif',
+                'max:5120',
             ],
 
             'external_product_url' => [
@@ -162,6 +259,8 @@ class CatalogProductAdminController extends Controller
                 'after_or_equal:starts_at',
             ],
         ]);
+
+        unset($validated['image']);
 
         $validated['acquisition_cost'] = $this->moneyToCents(
             $validated['acquisition_cost'],
