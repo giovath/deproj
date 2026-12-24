@@ -28,12 +28,13 @@ class TikTokAuthController extends Controller
         try {
 
             $tiktokUser = Socialite::driver('tiktok')->user();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
 
-            Log::error(
-                'Erro ao obter usuário TikTok: ' .
-                    $e->getMessage()
-            );
+            Log::error('Erro ao obter usuário TikTok', [
+                'exception_class' => get_class($e),
+                'exception_message' => $e->getMessage(),
+                'exception_code' => $e->getCode(),
+            ]);
 
             return redirect('/')
                 ->withErrors('Falha ao autenticar no TikTok.');
