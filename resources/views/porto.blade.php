@@ -291,6 +291,29 @@
 
         </div>
 
+        <!-- TELEGRAM -->
+
+        @if (!Auth::check() || !Auth::user()->provider('telegram'))
+            <div class="section telegram-section">
+
+                <h2>✈️ Continue sua jornada pelo Telegram</h2>
+
+                <p>
+                    Explore uma experiência complementar do ClickPremio pelo nosso bot oficial.
+                </p>
+
+                <div class="small">
+                    Assista a anúncios recompensados pelo Telegram e receba
+                    100 moedas na sua carteira a cada anúncio confirmado.
+                </div>
+
+                <a href="https://t.me/clickpremio_bot" target="_blank" rel="noopener noreferrer" class="explore-button">
+                    ✈️ Abrir ClickPremio no Telegram
+                </a>
+
+            </div>
+        @endif
+
         <!-- MONETAG REWARDED ADS -->
 
         @auth
@@ -469,6 +492,10 @@
 
                 <a href="{{ route('auth.tiktok.redirect') }}" class="tiktok-login">
                     🎵 {{ __('messages.login_tiktok') }}
+                </a>
+
+                <a href="https://t.me/clickpremio_bot" target="_blank" rel="noopener noreferrer" class="telegram-login">
+                    ✈️ Continuar com Telegram
                 </a>
 
                 <p style="margin:18px 0 6px; font-size:.9rem; opacity:.75;">
