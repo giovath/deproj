@@ -13,7 +13,7 @@
 
     @include('partials.analytics')
 
-    @vite('resources/css/app.css') 
+    <link rel="stylesheet" href="{{ asset('css/porto.css') }}">
     <title>Porto do Tesouro</title>
 
 </head>
