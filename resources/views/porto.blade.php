@@ -13,7 +13,7 @@
 
     @include('partials.analytics')
 
-    @vite('resources/css/app.css')
+    @vite('resources/css/app.css') 
     <title>Porto do Tesouro</title>
 
 </head>
