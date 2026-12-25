@@ -13,6 +13,7 @@
 
     @include('partials.analytics')
 
+    @vite('resources/css/app.css')
     <title>Porto do Tesouro</title>
 
     <style>
@@ -838,7 +839,7 @@
     </style>
 </head>
 
-<body>
+<body class="porto-page">
 
     <div class="container">
 
