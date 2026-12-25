@@ -18,7 +18,7 @@
 </head>
 
 
-<body>
+<body class="games-page">
 
 
     <div class="container">
@@ -29,17 +29,8 @@
             🎮 Catálogo de Jogos
         </h1>
 
-        <div style="margin-bottom: 20px; text-align: left;">
-            <a href="/porto"
-                style="
-        display: inline-block;
-        padding: 10px 16px;
-        background: #2757b8;
-        color: white;
-        text-decoration: none;
-        border-radius: 8px;
-        font-weight: bold;
-    ">
+        <div class="navigation">
+            <a href="/porto" class="map-return">
                 ← Voltar ao Porto
             </a>
         </div>
@@ -111,10 +102,8 @@
 
 
 
-            <button id="buyParticipationButton">
-
+            <button id="buyParticipationButton" class="buy-button">
                 ⚓ Comprar Participação (100 moedas)
-
             </button>
 
 
