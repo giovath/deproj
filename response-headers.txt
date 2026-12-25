@@ -1,15 +1,15 @@
 HTTP/1.1 200 OK
-Date: Fri, 25 Dec 2026 04:17:42 GMT
+Date: Fri, 25 Dec 2026 04:25:14 GMT
 Content-Type: text/html; charset=UTF-8
 Transfer-Encoding: chunked
 Connection: keep-alive
 cf-cache-status: DYNAMIC
 Host: premio.click
-rndr-id: dfc14168-6ba1-4738
+rndr-id: 8feb2cf5-4223-47b7
 Server: cloudflare
 vary: Accept-Encoding
 x-powered-by: PHP/8.3.36
 x-render-origin-server: Render
-CF-RAY: a6f509a2a88da597-GRU
+CF-RAY: a6f514a899700da6-GRU
 alt-svc: h3=":443"; ma=86400
 
