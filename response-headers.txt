@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+Date: Fri, 25 Dec 2026 03:46:36 GMT
+Content-Type: text/html; charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+cf-cache-status: DYNAMIC
+Host: premio.click
+rndr-id: a735f9eb-4cf5-4801
+Server: cloudflare
+vary: Accept-Encoding
+x-powered-by: PHP/8.3.36
+x-render-origin-server: Render
+CF-RAY: a6f4dc11d87a77f6-GRU
+alt-svc: h3=":443"; ma=86400
+
