@@ -6,27 +6,72 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserProvider;
 use App\Services\LinkCaptainService;
+use App\Services\TreasureProgressService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
-use App\Services\TreasureProgressService;
 
 class TikTokAuthController extends Controller
 {
-    public function redirect()
+    public function redirect(Request $request)
     {
-        return Socialite::driver('tiktok')
+        $response = Socialite::driver('tiktok')
             ->scopes(['user.info.basic'])
             ->redirect();
+
+        $session = $request->session();
+        $cookieName = config('session.cookie');
+
+        Log::info('TikTok OAuth - diagnóstico redirect', [
+            'session_id_hash' => substr(
+                hash('sha256', $session->getId()),
+                0,
+                12
+            ),
+            'session_driver' => config('session.driver'),
+            'session_cookie_present' => $request->cookies->has($cookieName),
+            'state_stored' => $session->has('state'),
+            'state_type' => gettype($session->get('state')),
+        ]);
+
+        return $response;
     }
 
     public function callback(
+        Request $request,
         LinkCaptainService $linkCaptain,
         TreasureProgressService $progressService
     ) {
-        try {
+        $session = $request->session();
 
+        $storedState = $session->get('state');
+        $returnedState = $request->query('state');
+
+        $stateMatches =
+            is_string($storedState) &&
+            is_string($returnedState) &&
+            hash_equals($storedState, $returnedState);
+
+        $cookieName = config('session.cookie');
+
+        $diagnostic = [
+            'session_id_hash' => substr(
+                hash('sha256', $session->getId()),
+                0,
+                12
+            ),
+            'session_driver' => config('session.driver'),
+            'session_cookie_present' => $request->cookies->has($cookieName),
+            'stored_state_present' => is_string($storedState) && $storedState !== '',
+            'returned_state_present' => is_string($returnedState) && $returnedState !== '',
+            'state_matches' => $stateMatches,
+        ];
+
+        Log::info('TikTok OAuth - diagnóstico callback', $diagnostic);
+
+        try {
             $tiktokUser = Socialite::driver('tiktok')->user();
         } catch (\Throwable $e) {
 
@@ -34,6 +79,7 @@ class TikTokAuthController extends Controller
                 'exception_class' => get_class($e),
                 'exception_message' => $e->getMessage(),
                 'exception_code' => $e->getCode(),
+                'diagnostic' => $diagnostic,
             ]);
 
             return redirect('/')
@@ -44,17 +90,12 @@ class TikTokAuthController extends Controller
 
         $userData = $tiktokUser->user ?? [];
 
-        $name =
-            $userData['display_name']
-            ?? 'TikTok User';
+        $name = $userData['display_name'] ?? 'TikTok User';
 
-        $avatar =
-            $userData['avatar_large_url']
-            ?? null;
+        $avatar = $userData['avatar_large_url'] ?? null;
 
         // TikTok não fornece e-mail.
         $email = $providerUserId . '@tiktok.local';
-
 
         /*
         |--------------------------------------------------------------------------
@@ -63,22 +104,18 @@ class TikTokAuthController extends Controller
         */
 
         $user = User::firstOrCreate(
-
             [
                 'email' => $email,
             ],
-
             [
                 'name' => $name,
                 'password' => bcrypt(Str::random(32)),
             ]
-
         );
 
         $user->update([
             'name' => $name,
         ]);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -87,12 +124,10 @@ class TikTokAuthController extends Controller
         */
 
         UserProvider::updateOrCreate(
-
             [
                 'user_id' => $user->id,
                 'provider' => 'tiktok',
             ],
-
             [
                 'provider_user_id' => $providerUserId,
                 'nickname' => $name,
@@ -101,9 +136,7 @@ class TikTokAuthController extends Controller
                 'refresh_token' => $tiktokUser->refreshToken ?? null,
                 'raw_payload' => $userData,
             ]
-
         );
-
 
         /*
         |--------------------------------------------------------------------------
@@ -112,7 +145,6 @@ class TikTokAuthController extends Controller
         */
 
         Auth::login($user);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -124,7 +156,6 @@ class TikTokAuthController extends Controller
             $user,
             $progressService
         );
-
 
         /*
         |--------------------------------------------------------------------------
