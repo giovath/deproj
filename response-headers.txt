@@ -1,15 +1,19 @@
-HTTP/1.1 200 OK
-Date: Fri, 25 Dec 2026 04:25:14 GMT
-Content-Type: text/html; charset=UTF-8
+HTTP/1.1 302 Found
+Date: Fri, 25 Dec 2026 05:00:29 GMT
+Content-Type: text/html; charset=utf-8
 Transfer-Encoding: chunked
 Connection: keep-alive
+Cache-Control: no-cache, private
 cf-cache-status: DYNAMIC
 Host: premio.click
-rndr-id: 8feb2cf5-4223-47b7
+location: https://www.tiktok.com/v2/auth/authorize/?client_key=aw4urjfn9p9769o7&state=bUQZ0NymCvzRoY0nhiNv0kxyuYRZ2Pm0o0LfOofT&response_type=code&scope=user.info.basic&redirect_uri=https%3A%2F%2Fpremio.click%2Fauth%2Ftiktok%2Fcallback
+rndr-id: e4c9ccc0-21a8-4524
 Server: cloudflare
+Set-Cookie: XSRF-TOKEN=eyJpdiI6IlpHVVkvNFhyRkY3R2t2dldMY0VDWEE9PSIsInZhbHVlIjoiVUhLcTBsOFRnQ3dSR0VOZnBtc3FPMTdoZWhXNE5McUtSQXA4Ri9sL0hHT0owb2NGMFVVbEdkcSswOVRpQ0JhQWhvVDdBMU5CYjFsVVJTWTBlbHFtYlpzUFpsaEo4MGliclhKazBFRU9vVkVkMXVnNEV1QnFIWldHcDExUTNuOFYiLCJtYWMiOiIwM2EyNWNmM2ExNWY1NzE5ZGE0NzlkOGZiNzYzZjk0YmYxODg1NmUxZGU4NGUzOGQ0MGIzMGI0N2Q3OTVhYzViIiwidGFnIjoiIn0%3D; expires=Fri, 25 Dec 2026 07:00:29 GMT; Max-Age=7200; path=/; secure; samesite=lax
+Set-Cookie: clickpremio_session=eyJpdiI6IjJ3SEFZNnAwbjFGdW9rUWZ4TDYvcHc9PSIsInZhbHVlIjoiUXdUN2dCbUx5S2NoaEltSGRGNnByUG5hWVE3anN1TFNwVVBhV1FtN1F1K1EvOEhkUFFWNWVnVEZUcmZWN2RLTFpNQkUyL0RBam1KYnlnZEhkRGcrU250YTQwU1NrWnRIdDdrUndHQ0dRRlc5SDkvdkJuNkpPRXRvL1dGZG9wZngiLCJtYWMiOiIyY2E2M2RkZTQ4MmVhZWY0NDQwMTcxM2VhNzA1MmYwM2RmZmUzOGU0M2ExNjVlYjZhNTU1N2ZhODAwZDIxZDljIiwidGFnIjoiIn0%3D; expires=Fri, 25 Dec 2026 07:00:29 GMT; Max-Age=7200; path=/; secure; httponly; samesite=lax
 vary: Accept-Encoding
 x-powered-by: PHP/8.3.36
 x-render-origin-server: Render
-CF-RAY: a6f514a899700da6-GRU
+CF-RAY: a6f548485f262550-GRU
 alt-svc: h3=":443"; ma=86400
 

@@ -22,49 +22,127 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --sea-deep: #071e2b;
+            --sea-blue: #0b3447;
+            --wood-light: #80532f;
+            --wood-mid: #59391f;
+            --wood-dark: #342116;
+            --gold: #f0c36a;
+            --gold-soft: #d6a84d;
+            --text-main: #f5deb3;
+        }
+
         body {
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            background:
-                linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, .85)),
-                url('/images/treasure-room-bg.jpg');
-            background-size: cover;
-            background-position: center;
+            padding: 32px 20px;
+
+            background-color: var(--sea-deep);
+
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(31, 112, 139, .35), transparent 40%),
+                radial-gradient(ellipse at 85% 70%, rgba(15, 91, 119, .3), transparent 45%),
+                radial-gradient(ellipse at 50% 0%, rgba(41, 112, 133, .2), transparent 50%),
+                repeating-linear-gradient(115deg,
+                    transparent 0,
+                    transparent 65px,
+                    rgba(130, 204, 215, .025) 66px,
+                    transparent 68px),
+                linear-gradient(180deg, #092b3c 0%, #061b29 100%);
+
             background-attachment: fixed;
             font-family: Arial, sans-serif;
-            padding: 20px;
+            color: var(--text-main);
         }
 
         .container {
+            position: relative;
+            isolation: isolate;
             width: 100%;
-            max-width: 600px;
-            background: rgba(20, 12, 5, .94);
-            border-radius: 24px;
-            border: 2px solid rgba(212, 170, 74, .25);
-            padding: 28px;
-            color: #f5deb3;
+            max-width: 1040px;
+            padding: 34px;
+            color: var(--text-main);
+
+            background:
+                repeating-linear-gradient(90deg,
+                    rgba(255, 255, 255, .018) 0,
+                    rgba(255, 255, 255, .018) 2px,
+                    transparent 2px,
+                    transparent 90px),
+                repeating-linear-gradient(0deg,
+                    transparent 0,
+                    transparent 88px,
+                    rgba(0, 0, 0, .12) 89px,
+                    transparent 91px),
+                linear-gradient(135deg,
+                    #76502f 0%,
+                    #59391f 35%,
+                    #684528 65%,
+                    #49301d 100%);
+
+            border: 3px solid #382519;
+            border-radius: 18px;
+
+            box-shadow:
+                0 0 0 3px rgba(180, 133, 66, .35),
+                0 18px 55px rgba(0, 0, 0, .55),
+                inset 0 0 35px rgba(0, 0, 0, .28);
+        }
+
+        /* BORDAS E ESTRUTURA DO CAIS */
+
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: 9px;
+            border: 1px solid rgba(235, 191, 111, .23);
+            border-radius: 11px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 18px;
+            right: 18px;
+            height: 7px;
+            border-radius: 0 0 5px 5px;
+            background: linear-gradient(90deg,
+                    #382519,
+                    #a87943,
+                    #49301d);
+            opacity: .8;
         }
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 28px;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 14px;
         }
 
         h1 {
-            color: #f0c36a;
-            font-size: 1.6rem;
+            color: var(--gold);
+            font-size: 1.8rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, .45);
+            letter-spacing: .5px;
         }
 
         .profile {
             display: flex;
             align-items: center;
             gap: 10px;
+            padding: 7px 12px;
+            background: rgba(25, 15, 8, .45);
+            border: 1px solid rgba(212, 170, 74, .2);
+            border-radius: 999px;
         }
 
         .avatar {
@@ -72,25 +150,25 @@
             height: 42px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #d6a84d;
+            border: 2px solid var(--gold-soft);
         }
 
         .profile-name {
             font-size: .9rem;
-            color: #f5deb3;
-            max-width: 120px;
+            color: var(--text-main);
+            max-width: 140px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
         .login-button {
-            border: 1px solid rgba(212, 170, 74, .4);
+            border: 1px solid rgba(212, 170, 74, .5);
             cursor: pointer;
-            padding: 10px 18px;
+            padding: 11px 20px;
             border-radius: 999px;
-            background: rgba(212, 170, 74, .15);
-            color: #f0c36a;
+            background: rgba(30, 19, 10, .55);
+            color: var(--gold);
             font-family: Arial, sans-serif;
             font-weight: bold;
             font-size: .9rem;
@@ -98,16 +176,74 @@
         }
 
         .login-button:hover {
-            background: rgba(212, 170, 74, .3);
+            background: rgba(212, 170, 74, .22);
             transform: translateY(-2px);
         }
 
-        .wallet,
-        .section {
-            background: rgba(255, 255, 255, .05);
-            border-radius: 16px;
-            padding: 18px;
-            margin-bottom: 18px;
+        /* NAVEGAÇÃO */
+
+        .map-return {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: rgba(25, 16, 9, .5);
+            border: 1px solid rgba(212, 170, 74, .35);
+            color: var(--gold);
+            font-size: .85rem;
+            font-weight: bold;
+            text-decoration: none;
+            transition: .25s ease;
+        }
+
+        .map-return:hover {
+            background: rgba(212, 170, 74, .2);
+            transform: translateY(-2px);
+        }
+
+        /* CARTEIRA */
+
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .wallet {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            padding: 22px;
+            margin-bottom: 0;
+
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, .07), transparent 55%),
+                linear-gradient(135deg, #392519, #24170f);
+
+            border: 1px solid rgba(224, 177, 94, .35);
+            border-radius: 13px;
+
+            box-shadow:
+                inset 0 1px rgba(255, 255, 255, .05),
+                0 5px 12px rgba(0, 0, 0, .2);
+        }
+
+        .wallet::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -30px;
+            top: -30px;
+            border: 1px solid rgba(240, 195, 106, .12);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 12px rgba(240, 195, 106, .025),
+                0 0 0 24px rgba(240, 195, 106, .02);
+            pointer-events: none;
         }
 
         .wallet-title {
@@ -116,81 +252,118 @@
         }
 
         .wallet-value {
-            font-size: 2rem;
+            font-size: 2.1rem;
             font-weight: bold;
-            color: #f0c36a;
-            margin: 6px 0;
+            color: var(--gold);
+            margin: 8px 0;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+            overflow-wrap: anywhere;
+        }
+
+        /* PAINÉIS */
+
+        .section {
+            position: relative;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, .045), transparent 55%),
+                rgba(37, 24, 15, .88);
+
+            border: 1px solid rgba(212, 170, 74, .27);
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 20px;
+
+            box-shadow:
+                inset 0 1px rgba(255, 255, 255, .035),
+                0 5px 14px rgba(0, 0, 0, .17);
         }
 
         .section h2 {
-            color: #f0c36a;
-            margin-bottom: 10px;
-            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
         }
 
         .section p {
-            line-height: 1.5;
+            line-height: 1.55;
         }
 
         .small {
             margin-top: 10px;
-            opacity: .75;
+            opacity: .78;
             font-size: .9rem;
             line-height: 1.5;
         }
 
+        /* BAÚ DIÁRIO */
+
+        .treasure-section {
+            border-color: rgba(240, 195, 106, .5);
+            background:
+                radial-gradient(ellipse at 90% 10%, rgba(214, 168, 77, .16), transparent 45%),
+                linear-gradient(135deg, #49301d, #26190f);
+            box-shadow:
+                inset 0 0 25px rgba(214, 168, 77, .06),
+                0 7px 20px rgba(0, 0, 0, .22);
+        }
+
+        .treasure-section h2 {
+            font-size: 1.25rem;
+        }
+
+        .treasure-section .wallet-value {
+            margin-top: 12px;
+        }
+
+        /* BOTÕES */
+
         button,
         .explore-button {
             border: none;
-            border-radius: 16px;
+            border-radius: 10px;
             padding: 15px;
             font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
-            color: white;
-            background: linear-gradient(180deg, #d6a84d, #b98526);
+            color: #28190d;
+
+            background: linear-gradient(180deg,
+                    #f0c36a,
+                    #c58c35);
+
+            box-shadow:
+                inset 0 1px rgba(255, 255, 255, .3),
+                0 3px 8px rgba(0, 0, 0, .2);
+
             transition: .2s;
         }
 
         button:hover,
         .explore-button:hover {
             transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .explore-button {
             display: block;
             width: 100%;
-            margin-top: 12px;
+            margin-top: 14px;
             text-align: center;
             text-decoration: none;
-        }
-
-        .map-return {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 18px;
-            padding: 8px 14px;
-            border-radius: 999px;
-            background: rgba(212, 170, 74, .15);
-            border: 1px solid rgba(212, 170, 74, .25);
-            color: #f0c36a;
-            font-size: .85rem;
-            font-weight: bold;
-            text-decoration: none;
-            transition: .25s ease;
-        }
-
-        .map-return:hover {
-            background: rgba(212, 170, 74, .25);
-            transform: translateY(-2px);
         }
 
         /* MENSAGENS */
 
         .alert {
             padding: 13px 15px;
-            border-radius: 12px;
+            border-radius: 10px;
             margin-bottom: 18px;
             line-height: 1.5;
             font-size: .92rem;
@@ -211,84 +384,100 @@
         /* CATÁLOGO */
 
         .catalog-intro {
-            opacity: .8;
+            opacity: .82;
             font-size: .92rem;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
+            line-height: 1.55;
         }
 
         .product-list {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
         }
 
         .product-card {
-            background: rgba(255, 255, 255, .055);
-            border: 1px solid rgba(212, 170, 74, .18);
-            border-radius: 14px;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, .055), transparent 55%),
+                #281a10;
+
+            border: 1px solid rgba(212, 170, 74, .25);
+            border-radius: 12px;
             overflow: hidden;
+
             display: flex;
             flex-direction: column;
             min-width: 0;
+
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(240, 195, 106, .55);
         }
 
         .product-image {
             width: 100%;
-            height: 145px;
+            height: 175px;
             object-fit: cover;
-            background: rgba(0, 0, 0, .2);
+            background: rgba(0, 0, 0, .25);
+            border-bottom: 1px solid rgba(212, 170, 74, .2);
         }
 
         .product-placeholder {
-            height: 145px;
+            height: 175px;
             display: flex;
             justify-content: center;
             align-items: center;
             font-size: 2.8rem;
-            background: rgba(0, 0, 0, .2);
+            background: linear-gradient(135deg, #392519, #1e140d);
+            border-bottom: 1px solid rgba(212, 170, 74, .2);
         }
 
         .product-content {
-            padding: 12px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             flex: 1;
         }
 
         .product-name {
-            color: #f0c36a;
+            color: var(--gold);
             font-weight: bold;
             font-size: .98rem;
-            line-height: 1.35;
-            margin-bottom: 7px;
+            line-height: 1.4;
+            margin-bottom: 8px;
         }
 
         .product-description {
-            font-size: .82rem;
-            line-height: 1.4;
-            opacity: .75;
-            margin-bottom: 12px;
+            font-size: .83rem;
+            line-height: 1.45;
+            opacity: .76;
+            margin-bottom: 13px;
             white-space: pre-line;
         }
 
         .product-price {
             font-size: 1.05rem;
             font-weight: bold;
-            color: #f0c36a;
+            color: var(--gold);
             margin-top: auto;
         }
 
         .product-stock {
             font-size: .78rem;
-            opacity: .7;
-            margin-top: 5px;
+            opacity: .72;
+            margin-top: 6px;
+            line-height: 1.4;
         }
 
         .product-card button {
             width: 100%;
             border-radius: 0;
             margin-top: 12px;
-            padding: 12px 8px;
+            padding: 13px 8px;
             font-size: .85rem;
         }
 
@@ -306,7 +495,7 @@
             border: 1px solid rgba(212, 170, 74, .45);
             border-radius: 8px;
             background: rgba(212, 170, 74, .10);
-            color: #f0c36a;
+            color: var(--gold);
             text-align: center;
             text-decoration: none;
             font-size: .85rem;
@@ -328,34 +517,50 @@
         /* HISTÓRICO */
 
         .redemption-item {
-            background: rgba(255, 255, 255, .045);
-            border: 1px solid rgba(212, 170, 74, .15);
-            padding: 13px;
-            border-radius: 12px;
-            margin-top: 10px;
+            background: rgba(255, 255, 255, .035);
+            border: 1px solid rgba(212, 170, 74, .17);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 12px;
         }
 
         .redemption-title {
-            color: #f0c36a;
+            color: var(--gold);
             font-weight: bold;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
 
         .redemption-meta {
             font-size: .84rem;
-            line-height: 1.6;
-            opacity: .8;
+            line-height: 1.65;
+            opacity: .82;
         }
 
         .status {
             display: inline-block;
-            margin-top: 8px;
-            padding: 5px 9px;
+            margin-top: 9px;
+            padding: 5px 10px;
             border-radius: 999px;
             background: rgba(212, 170, 74, .15);
-            color: #f0c36a;
+            color: var(--gold);
             font-size: .78rem;
             font-weight: bold;
+        }
+
+        .redemption-history {
+            margin-top: 12px;
+        }
+
+        .redemption-history summary {
+            cursor: pointer;
+            color: var(--gold);
+            font-size: 14px;
+            padding: 10px 0;
+            user-select: none;
+        }
+
+        .redemption-history[open] summary {
+            margin-bottom: 10px;
         }
 
         /* MODAIS */
@@ -364,7 +569,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, .82);
+            background: rgba(0, 0, 0, .84);
             z-index: 100;
             justify-content: center;
             align-items: center;
@@ -377,15 +582,16 @@
             max-width: 390px;
             max-height: 90vh;
             overflow-y: auto;
-            background: #140c05;
-            border: 2px solid rgba(212, 170, 74, .4);
-            border-radius: 20px;
+            background: #21150d;
+            border: 2px solid rgba(212, 170, 74, .45);
+            border-radius: 16px;
             padding: 24px;
-            color: #f5deb3;
+            color: var(--text-main);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .5);
         }
 
         .modal-box h2 {
-            color: #f0c36a;
+            color: var(--gold);
             margin-bottom: 12px;
         }
 
@@ -404,7 +610,7 @@
             display: block;
             width: 100%;
             padding: 15px;
-            border-radius: 14px;
+            border-radius: 10px;
             background: #000;
             color: white;
             text-decoration: none;
@@ -415,7 +621,7 @@
         .create-account-link {
             display: inline-block;
             margin-top: 10px;
-            color: #d6a84d;
+            color: var(--gold);
             text-decoration: none;
             font-size: .92rem;
         }
@@ -438,7 +644,7 @@
             display: block;
             margin-bottom: 6px;
             font-size: .86rem;
-            color: #f0c36a;
+            color: var(--gold);
         }
 
         .form-group input,
@@ -446,17 +652,17 @@
         .form-group textarea {
             width: 100%;
             padding: 12px;
-            border-radius: 9px;
+            border-radius: 8px;
             border: 1px solid rgba(212, 170, 74, .3);
             background: rgba(255, 255, 255, .07);
-            color: #f5deb3;
+            color: var(--text-main);
             font-family: Arial, sans-serif;
             font-size: .92rem;
         }
 
         .form-group select option {
-            background: #140c05;
-            color: #f5deb3;
+            background: #21150d;
+            color: var(--text-main);
         }
 
         .form-group textarea {
@@ -479,7 +685,8 @@
             width: 100%;
             margin-top: 8px;
             background: rgba(255, 255, 255, .1);
-            color: #f5deb3;
+            color: var(--text-main);
+            box-shadow: none;
         }
 
         .form-note {
@@ -489,29 +696,122 @@
             margin: 12px 0;
         }
 
-        .redemption-history {
-            margin-top: 12px;
+        /* ACESSIBILIDADE E RESPONSIVIDADE */
+
+        button:focus-visible,
+        a:focus-visible,
+        summary:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid #f0c36a;
+            outline-offset: 3px;
         }
 
-        .redemption-history summary {
-            cursor: pointer;
-            color: #f0c36a;
-            font-size: 14px;
-            padding: 10px 0;
-            user-select: none;
-        }
-
-        .redemption-history[open] summary {
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 420px) {
+        @media (max-width: 800px) {
             body {
-                padding: 10px;
+                padding: 20px 14px;
             }
 
             .container {
-                padding: 18px;
+                max-width: 680px;
+                padding: 26px;
+            }
+
+            .product-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 12px 9px;
+            }
+
+            .container {
+                padding: 22px 15px;
+                border-radius: 14px;
+            }
+
+            .topbar {
+                margin-bottom: 22px;
+            }
+
+            h1 {
+                font-size: 1.45rem;
+            }
+
+            .wallet-grid {
+                gap: 10px;
+            }
+
+            .wallet {
+                padding: 15px 12px;
+            }
+
+            .wallet-title {
+                font-size: .82rem;
+                line-height: 1.4;
+            }
+
+            .wallet-value {
+                font-size: 1.55rem;
+            }
+
+            .wallet>div:last-child {
+                font-size: .78rem;
+                line-height: 1.35;
+            }
+
+            .section {
+                padding: 17px;
+                margin-bottom: 15px;
+            }
+
+            .section h2 {
+                font-size: 1.05rem;
+            }
+
+            .product-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .product-image,
+            .product-placeholder {
+                height: 135px;
+            }
+
+            .product-content {
+                padding: 10px;
+            }
+
+            .product-name {
+                font-size: .9rem;
+            }
+
+            .product-description {
+                font-size: .78rem;
+            }
+
+            .product-price {
+                font-size: .92rem;
+            }
+
+            .product-stock {
+                font-size: .72rem;
+            }
+
+            .product-card button,
+            .product-card .external-product-link {
+                font-size: .76rem;
+                padding: 11px 5px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .wallet-grid {
+                grid-template-columns: 1fr;
             }
 
             .product-list {
@@ -522,8 +822,18 @@
             .product-placeholder {
                 height: 180px;
             }
+        }
 
+        @media (prefers-reduced-motion: reduce) {
 
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
         }
     </style>
 </head>
@@ -580,56 +890,40 @@
             </div>
         @endif
 
-        <!-- CARTEIRAS -->
+        <!-- CARTEIRA -->
 
-        <div class="wallet">
+        <div class="wallet-grid">
 
-            <div class="wallet-title">
-                💰 {{ __('messages.ouro_capitao') }}
+            <div class="wallet">
+
+                <div class="wallet-title">
+                    💰 {{ __('messages.ouro_capitao') }}
+                </div>
+
+                <div class="wallet-value">
+                    {{ $coins }}
+                </div>
+
+                <div>
+                    {{ __('messages.moedas_disponiveis') }}
+                </div>
+
             </div>
 
-            <div class="wallet-value">
-                {{ $coins }}
-            </div>
+            <div class="wallet">
 
-            <div>
-                {{ __('messages.moedas_disponiveis') }}
-            </div>
+                <div class="wallet-title">
+                    🪙 {{ __('messages.reliquias') }}
+                </div>
 
-        </div>
+                <div class="wallet-value">
+                    {{ $relics }}
+                </div>
 
-        <div class="wallet">
+                <div>
+                    {{ __('messages.reliquias_conquistadas') }}
+                </div>
 
-            <div class="wallet-title">
-                🪙 {{ __('messages.reliquias') }}
-            </div>
-
-            <div class="wallet-value">
-                {{ $relics }}
-            </div>
-
-            <div>
-                {{ __('messages.reliquias_conquistadas') }}
-            </div>
-
-        </div>
-
-        <!-- EXPEDIÇÕES -->
-
-        <div class="section">
-
-            <h2>
-                ⚓ {{ __('messages.expedicoes_premiadas') }}
-            </h2>
-
-            <p>
-                {{ __('messages.possui_participacoes', [
-                    'count' => $participations,
-                ]) }}
-            </p>
-
-            <div class="small">
-                {{ __('messages.use_participacoes') }}
             </div>
 
         </div>
@@ -639,7 +933,7 @@
         @auth
 
             @if ($treasureState['available'])
-                <div class="section">
+                <div class="section treasure-section">
 
                     <h2>🎁 {{ __('messages.bau_diario') }}</h2>
 
@@ -653,7 +947,7 @@
 
                 </div>
             @else
-                <div class="section">
+                <div class="section treasure-section">
 
                     <h2>🎁 {{ __('messages.bau_diario') }}</h2>
 
@@ -672,7 +966,7 @@
 
         @guest
 
-            <div class="section">
+            <div class="section treasure-section">
 
                 <h2>🎁 {{ __('messages.bau_tesouro') }}</h2>
 
@@ -687,28 +981,6 @@
             </div>
 
         @endguest
-
-        <!-- MONETAG REWARDED ADS -->
-
-        @auth
-            @if (auth()->user()->provider('telegram'))
-                <div class="section">
-
-                    <h2>📺 Ganhe moedas assistindo a anúncios</h2>
-
-                    <p>
-                        Assista a um anúncio e receba 100 moedas na sua carteira.
-                    </p>
-
-                    <button type="button" id="monetag-watch-button" class="explore-button">
-                        ▶️ Assistir anúncio
-                    </button>
-
-                    <div id="monetag-status" class="small" role="status" aria-live="polite" style="margin-top:12px"></div>
-
-                </div>
-            @endif
-        @endauth
 
         <!-- CATÁLOGO -->
 
@@ -819,12 +1091,53 @@
 
         </div>
 
+        <!-- EXPEDIÇÕES -->
+
+        <div class="section">
+
+            <h2>
+                ⚓ {{ __('messages.expedicoes_premiadas') }}
+            </h2>
+
+            <p>
+                {{ __('messages.possui_participacoes', [
+                    'count' => $participations,
+                ]) }}
+            </p>
+
+            <div class="small">
+                {{ __('messages.use_participacoes') }}
+            </div>
+
+        </div>
+
+        <!-- MONETAG REWARDED ADS -->
+
+        @auth
+            @if (auth()->user()->provider('telegram'))
+                <div class="section">
+
+                    <h2>📺 Ganhe moedas assistindo a anúncios</h2>
+
+                    <p>
+                        Assista a um anúncio e receba 100 moedas na sua carteira.
+                    </p>
+
+                    <button type="button" id="monetag-watch-button" class="explore-button">
+                        ▶️ Assistir anúncio
+                    </button>
+
+                    <div id="monetag-status" class="small" role="status" aria-live="polite" style="margin-top:12px"></div>
+
+                </div>
+            @endif
+        @endauth
+
         <!-- HISTÓRICO -->
 
         @auth
 
             <div class="section">
-
 
                 <h2>📦 Meus Resgates</h2>
 
@@ -949,7 +1262,6 @@
                             Suas futuras solicitações aparecerão aqui.
                         </p>
                     @endforelse
-
 
                 </div>
 
@@ -1078,8 +1390,6 @@
 
                         </div>
 
-
-
                         <div id="pixFields" hidden>
 
                             <div class="form-group">
@@ -1187,7 +1497,6 @@
 
                         </div>
 
-
                         <button type="submit" class="form-submit">
                             Confirmar solicitação
                         </button>
@@ -1240,18 +1549,15 @@
                 document.getElementById('selectedProduct').textContent =
                     productName + ' — ' + relicPrice + ' relíquias';
 
-                // Exibe somente os campos correspondentes ao tipo de entrega.
                 pixFields.hidden = !isPix;
                 physicalFields.hidden = !isPhysical;
 
-                // Gift Card digital exige e-mail.
                 emailField.required = isDigital;
 
                 if (isDigital) {
                     contactPreference.value = 'email';
                 }
 
-                // Ativa os campos PIX somente para produtos PIX.
                 pixFields.querySelectorAll('input, select, textarea').forEach((field) => {
                     field.disabled = !isPix;
 
@@ -1264,12 +1570,10 @@
                     }
                 });
 
-                // Ativa os campos de endereço somente para produtos físicos.
                 physicalFields.querySelectorAll('input, select, textarea').forEach((field) => {
                     field.disabled = !isPhysical;
                 });
 
-                // Gera uma chave única para evitar solicitações duplicadas.
                 if (window.crypto && typeof window.crypto.randomUUID === 'function') {
                     document.getElementById('idempotencyKey').value =
                         window.crypto.randomUUID();
@@ -1287,7 +1591,6 @@
                     closeRedemptionModal();
                 }
             }
-
 
             @if ($errors->any() && Auth::check() && old('product_id'))
                 @php
@@ -1341,7 +1644,6 @@
             @endif
         </script>
 
-
         @guest
             <script>
                 document.addEventListener('DOMContentLoaded', async function() {
@@ -1392,7 +1694,6 @@
                 });
             </script>
         @endguest
-
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
@@ -1500,7 +1801,6 @@
             });
         </script>
 
-
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const telegram = window.Telegram?.WebApp;
@@ -1513,7 +1813,6 @@
                 telegram.expand();
             });
         </script>
-
 
     </body>
 
