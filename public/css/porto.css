@@ -837,3 +837,39 @@ textarea:focus-visible {
         animation-iteration-count: 1 !important;
     }
 }
+
+/* LOGIN TELEGRAM */
+
+.telegram-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px 18px;
+    margin-top: 12px;
+
+    background: #229ed9;
+    color: #ffffff;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.telegram-login:hover {
+    background: #168ac2;
+    transform: translateY(-1px);
+}
+
+.telegram-login:active {
+    transform: translateY(0);
+}

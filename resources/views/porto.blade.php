@@ -299,7 +299,7 @@
                 <h2>✈️ Continue sua jornada pelo Telegram</h2>
 
                 <p>
-                    Explore uma experiência complementar do ClickPremio pelo nosso bot oficial.
+                    Explore uma experiência complementar do Click Premio pelo nosso bot oficial.
                 </p>
 
                 <div class="small">
@@ -308,7 +308,7 @@
                 </div>
 
                 <a href="https://t.me/clickpremio_bot" target="_blank" rel="noopener noreferrer" class="explore-button">
-                    ✈️ Abrir ClickPremio no Telegram
+                    ✈️ Abrir Click Premio no Telegram
                 </a>
 
             </div>
