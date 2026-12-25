@@ -36,6 +36,21 @@ class TikTokAuthController extends Controller
             'state_type' => gettype($session->get('state')),
         ]);
 
+        Log::info('TikTok OAuth - configuração efetiva da sessão', [
+            'session_driver' => config('session.driver'),
+            'session_cookie' => config('session.cookie'),
+            'session_domain' => config('session.domain'),
+            'session_path' => config('session.path'),
+            'session_secure' => config('session.secure'),
+            'session_same_site' => config('session.same_site'),
+            'session_expire_on_close' => config('session.expire_on_close'),
+            'session_persistent' => !is_null(config('session.driver')),
+            'response_class' => get_class($response),
+            'response_status' => $response->getStatusCode(),
+            'response_location_present' => $response->headers->has('Location'),
+            'response_set_cookie_count' => count($response->headers->getCookies()),
+        ]);
+
         return $response;
     }
 
