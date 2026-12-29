@@ -172,7 +172,7 @@
 
         <div class="return-date">
             <span>MARQUE NO SEU MAPA</span>
-            <strong>01 de janeiro de 2027</strong>
+            <strong>02 de janeiro de 2027</strong>
         </div>
 
         <p class="thanks">
