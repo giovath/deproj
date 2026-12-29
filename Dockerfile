@@ -55,7 +55,7 @@ EXPOSE 8000
 
  CMD ["sh", "-c", "php artisan down --render=errors::503 && exec php artisan serve --host=0.0.0.0 --port=8000"]
 
- CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]
+## CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]
 
 ##  CMD ["sh", "-c", "php artisan migrate --force && php artisan economy:publish && php artisan serve --host=0.0.0.0 --port=8000"]
 
